@@ -1,490 +1,676 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jóvenes en Acción 4 · Carchi — Control y Evidencias</title>
-  <link rel="icon" type="image/jpeg" href="IMG_2891.jpeg" />
-  <link rel="apple-touch-icon" href="IMG_2891.jpeg" />
-  <meta name="apple-mobile-web-app-title" content="Jóvenes en Acción 4 · Carchi" />
-  <meta name="application-name" content="Jóvenes en Acción 4 · Carchi" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=7" />
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-wrap">
-        <div class="logo-box">
-          <img src="IMG_2891.jpeg" alt="MiT Jóvenes en Acción 4 Edición" class="brand-logo" />
-        </div>
-        <div class="brand">
-          <span class="badge-program">JÓVENES EN ACCIÓN 4 · CARCHI</span>
-          <h1>Registro de Asistencia, Reasignación y Evidencia</h1>
-        </div>
-      </div>
-      <div class="status-pill" id="apiStatusPill">
-        <span class="dot"></span>
-        <span>Sistema V12 en línea</span>
-      </div>
-    </div>
-  </header>
+const API_URL = 'https://script.google.com/macros/s/AKfycbxqPXZgf_m5RBI8vZQTBmMjqP0comWW6mQDP1CqRpRnsj57aMO2WM-9v0-dv94rTYnJ8A/exec';
+const TOKEN_SEGURIDAD = 'JEA4Carchi2026';
 
-  <main class="container">
-    <!-- PASO 1: BUSCADOR POR CÉDULA -->
-    <section class="card search-card">
-      <div class="card-header">
-        <h2>1. Consulta por Número de Cédula</h2>
-        <p>Ingresa los 10 dígitos de tu cédula para verificar tu convocatoria, fecha, turno y tutor.</p>
-      </div>
+let registroActual = null;
+let fotoBase64 = '';
+let fotoMime = 'image/jpeg';
+let certBase64 = '';
+let certMime = 'image/jpeg';
 
-      <form id="formBuscar" class="search-form" autocomplete="off">
-        <div class="input-group">
-          <input
-            type="text"
-            id="inputCedula"
-            inputmode="numeric"
-            maxlength="10"
-            placeholder="Ej: 0402010631"
-            required
-          />
-          <button type="submit" id="btnBuscar" class="btn btn-primary">
-            Buscar Registro
-          </button>
-        </div>
-        <small class="hint">Solo números (10 dígitos). Si empieza con 0, inclúyelo.</small>
-      </form>
+const formBuscar = document.getElementById('formBuscar');
+const inputCedula = document.getElementById('inputCedula');
+const btnBuscar = document.getElementById('btnBuscar');
+const mensajeBusqueda = document.getElementById('mensajeBusqueda');
+const seccionResultado = document.getElementById('seccionResultado');
 
-      <div id="mensajeBusqueda" class="alert hidden"></div>
-    </section>
+const lblNombre = document.getElementById('lblNombre');
+const badgeEstado = document.getElementById('badgeEstado');
+const bannerFechaConvocatoria = document.getElementById('bannerFechaConvocatoria');
+const lblFechaConvocatoria = document.getElementById('lblFechaConvocatoria');
+const lblCedula = document.getElementById('lblCedula');
+const lblCanton = document.getElementById('lblCanton');
+const lblHojaActual = document.getElementById('lblHojaActual');
+const lblTutor = document.getElementById('lblTutor');
+const lblHorario = document.getElementById('lblHorario');
+const lblGrupoApoyo = document.getElementById('lblGrupoApoyo');
+const lblSubtutorActual = document.getElementById('lblSubtutorActual');
+const lblEstudiaActual = document.getElementById('lblEstudiaActual');
+const lblFotosGuardadas = document.getElementById('lblFotosGuardadas');
+const lblCertificadosSubidos = document.getElementById('lblCertificadosSubidos');
 
-    <!-- PASO 2: FICHA DEL JOVEN Y FORMULARIO -->
-    <section id="seccionResultado" class="hidden">
-      <!-- TARJETA DE INFORMACIÓN DEL JOVEN -->
-      <article class="card info-card">
-        <div class="card-header row-between">
-          <div>
-            <span class="eyebrow">REGISTRO ENCONTRADO</span>
-            <h2 id="lblNombre">—</h2>
-          </div>
-          <span id="badgeEstado" class="badge badge-pending">Pendiente</span>
-        </div>
+const btnToggleAdmin = document.getElementById('btnToggleAdmin');
+const boxAdminReasignar = document.getElementById('boxAdminReasignar');
+const selectNuevaHoja = document.getElementById('selectNuevaHoja');
+const inputPinAdmin = document.getElementById('inputPinAdmin');
+const btnEjecutarTraslado = document.getElementById('btnEjecutarTraslado');
+const mensajeAdmin = document.getElementById('mensajeAdmin');
 
-        <!-- BANNER DESTACADO DE FECHA DE CONVOCATORIA (FILA 1 DEL GRUPO) -->
-        <div id="bannerFechaConvocatoria" class="fecha-banner hidden">
-          <span class="fecha-icon">📅</span>
-          <div>
-            <small>CONVOCATORIA / FECHA ASIGNADA</small>
-            <strong id="lblFechaConvocatoria">—</strong>
-          </div>
-        </div>
+const formRegistro = document.getElementById('formRegistro');
+const bloqueActualizacionDatos = document.getElementById('bloqueActualizacionDatos');
+const subtituloFormulario = document.getElementById('subtituloFormulario');
+const selectEstudia = document.getElementById('selectEstudia');
+const grupoDondeEstudia = document.getElementById('grupoDondeEstudia');
+const inputDondeEstudia = document.getElementById('inputDondeEstudia');
+const selectSubtutor = document.getElementById('selectSubtutor');
+const grupoCantonUbicacion = document.getElementById('grupoCantonUbicacion');
+const selectCantonUbicado = document.getElementById('selectCantonUbicado');
+const inputObservacion = document.getElementById('inputObservacion');
 
-        <div class="grid-datos">
-          <div class="dato-box">
-            <span class="dato-label">Cédula</span>
-            <strong id="lblCedula">—</strong>
-          </div>
-          <div class="dato-box">
-            <span class="dato-label">Cantón Domicilio</span>
-            <strong id="lblCanton">—</strong>
-          </div>
-          <div class="dato-box">
-            <span class="dato-label">Pestaña / Grupo Actual</span>
-            <strong id="lblHojaActual">—</strong>
-          </div>
-          <div class="dato-box">
-            <span class="dato-label">Tutor General</span>
-            <strong id="lblTutor">—</strong>
-          </div>
-          <div class="dato-box">
-            <span class="dato-label">Turno / Horario</span>
-            <strong id="lblHorario">—</strong>
-          </div>
-          <div class="dato-box">
-            <span class="dato-label">Grupo de Apoyo / Dependencia</span>
-            <strong id="lblGrupoApoyo">—</strong>
-          </div>
-          <div class="dato-box">
-            <span class="dato-label">Subtutor / Reasignación</span>
-            <strong id="lblSubtutorActual">—</strong>
-          </div>
-          <div class="dato-box">
-            <span class="dato-label">¿Estudia actualmente?</span>
-            <strong id="lblEstudiaActual">—</strong>
-          </div>
-          <div class="dato-box">
-            <span class="dato-label">Fotos Guardadas</span>
-            <strong id="lblFotosGuardadas">0</strong>
-          </div>
-          <div class="dato-box">
-            <span class="dato-label">Certificados Subidos</span>
-            <strong id="lblCertificadosSubidos">0</strong>
-          </div>
-        </div>
+const inputFotoCamara = document.getElementById('inputFotoCamara');
+const inputFotoGaleria = document.getElementById('inputFotoGaleria');
+const previewContainer = document.getElementById('previewContainer');
+const imgPreview = document.getElementById('imgPreview');
+const btnQuitarFoto = document.getElementById('btnQuitarFoto');
+const btnGuardar = document.getElementById('btnGuardar');
+const mensajeGuardado = document.getElementById('mensajeGuardado');
 
-        <!-- PANEL ADMINISTRATIVO DE TRASLADO CON PIN 2026 -->
-        <div class="admin-panel">
-          <button type="button" id="btnToggleAdmin" class="btn-link">
-            🔒 Opciones de Tutor: Trasladar joven a otra hoja / grupo
-          </button>
+const seccionCertificados = document.getElementById('seccionCertificados');
+const formCertificado = document.getElementById('formCertificado');
+const selectPlataformaCert = document.getElementById('selectPlataformaCert');
+const selectSemanaCert = document.getElementById('selectSemanaCert');
+const inputNombreCurso = document.getElementById('inputNombreCurso');
+const inputCertCamara = document.getElementById('inputCertCamara');
+const inputArchivoCertificado = document.getElementById('inputArchivoCertificado');
+const previewCertContainer = document.getElementById('previewCertContainer');
+const imgCertPreview = document.getElementById('imgCertPreview');
+const lblInfoPesoCert = document.getElementById('lblInfoPesoCert');
+const btnQuitarCert = document.getElementById('btnQuitarCert');
+const btnSubirCertificado = document.getElementById('btnSubirCertificado');
+const mensajeCertificado = document.getElementById('mensajeCertificado');
 
-          <div id="boxAdminReasignar" class="admin-box hidden">
-            <p class="admin-note">
-              Traslada físicamente este registro hacia otra pestaña o grupo de la Base Maestra (conservando su cantón de domicilio y actualizando el Buscador).
-            </p>
-            <div class="admin-grid">
-              <div>
-                <label for="selectNuevaHoja">Pestaña / Grupo Destino</label>
-                <select id="selectNuevaHoja">
-                  <option value="">-- Selecciona destino --</option>
-                  <option value="GRUPO 1">GRUPO 1</option>
-                  <option value="GRUPO 2">GRUPO 2</option>
-                  <option value="GRUPO 3">GRUPO 3</option>
-                  <option value="GRUPO 4">GRUPO 4</option>
-                  <option value="GRUPO 5">GRUPO 5</option>
-                  <option value="GRUPO 6">GRUPO 6</option>
-                  <option value="GRUPO 7">GRUPO 7</option>
-                  <option value="GRUPO 8">GRUPO 8</option>
-                  <option value="GRUPO 9">GRUPO 9</option>
-                  <option value="GRUPO 10">GRUPO 10</option>
-                  <option value="Grupo Prioritario">Grupo Prioritario</option>
-                  <option value="Fin de Semana">Fin de Semana</option>
-                  <option value="Ximena">Ximena</option>
-                  <option value="Patricio">Patricio</option>
-                  <option value="Tulcán">Tulcán</option>
-                  <option value="Montúfar">Montúfar</option>
-                  <option value="Espejo">Espejo</option>
-                  <option value="Mira">Mira</option>
-                  <option value="Bolívar">Bolívar</option>
-                  <option value="San Pedro de Huaca">San Pedro de Huaca</option>
-                  <option value="No Presentados">No Presentados</option>
-                  <option value="Sin Cantón">Sin Cantón</option>
-                </select>
-              </div>
-              <div>
-                <label for="inputPinAdmin">PIN de Tutor</label>
-                <input type="password" id="inputPinAdmin" maxlength="8" placeholder="PIN" />
-              </div>
-              <div class="admin-btn-wrap">
-                <button type="button" id="btnEjecutarTraslado" class="btn btn-warning">
-                  Ejecutar Traslado
-                </button>
-              </div>
-            </div>
-            <div id="mensajeAdmin" class="alert hidden"></div>
-          </div>
-        </div>
-      </article>
+async function postConReintento(payload, boton, textoBase) {
+  for (let intento = 1; intento <= 3; intento++) {
+    try {
+      if (intento > 1 && boton) {
+        boton.textContent = `${textoBase} (reintento ${intento}/3)...`;
+      }
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return await resp.json();
+    } catch (err) {
+      if (intento === 3) throw err;
+      await new Promise(r => setTimeout(r, 1200));
+    }
+  }
+}
 
-      <!-- TARJETA 2: CONFIRMACIÓN DE DATOS Y EVIDENCIA FOTOGRÁFICA -->
-      <article class="card form-card">
-        <div class="card-header">
-          <h2>2. Confirmación de Datos y Evidencia Fotográfica</h2>
-          <p id="subtituloFormulario">
-            Completa tus datos de seguimiento y sube tu fotografía de asistencia.
-          </p>
-        </div>
+function obtenerConteoFotos(reg) {
+  if (!reg) return 0;
+  const num = Number(
+    reg.fotosGuardadas ??
+    reg.vecesValidadoConFoto ??
+    reg.validacionesConFoto ??
+    reg.totalValidaciones ??
+    0
+  );
+  return Number.isFinite(num) && num > 0 ? num : 0;
+}
 
-        <form id="formRegistro">
-          <!-- BLOQUE DE DATOS ACTUALIZABLES -->
-          <div id="bloqueActualizacionDatos">
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="selectEstudia">¿Estudia actualmente? *</label>
-                <select
-                  id="selectEstudia"
-                  required
-                  onchange="toggleCampoDondeEstudia(this.value)"
-                >
-                  <option value="">-- Selecciona una opción --</option>
-                  <option value="Sí">Sí</option>
-                  <option value="No">No</option>
-                </select>
-              </div>
+function obtenerConteoCertificados(reg) {
+  if (!reg) return 0;
+  const num = Number(
+    reg.certificadosSubidos ??
+    reg.totalCertificados ??
+    reg.cantidadCertificados ??
+    0
+  );
+  return Number.isFinite(num) && num > 0 ? num : 0;
+}
 
-              <div class="form-group">
-                <label for="selectSubtutor">Subtutor / Reasignación *</label>
-                <select id="selectSubtutor" required>
-                  <option value="">Selecciona tu subtutor o grupo...</option>
-                  <option value="Mantenerme en el actual">Mantenerme en el actual</option>
-                  <option value="Tenencia o jefatura política">Tenencia o jefatura política</option>
-                  <option value="Puntos digitales">Puntos digitales</option>
-                  <option value="Gestión documental Ximena R">Gestión documental Ximena R</option>
-                  <option value="Gestión documental Patricio E">Gestión documental Patricio E</option>
-                  <option value="Apoyo administrativo">Apoyo administrativo</option>
-                  <option value="Apoyo comunitario">Apoyo comunitario</option>
-                  <option value="Grupo Prioritario">Grupo Prioritario</option>
-                </select>
-              </div>
+function actualizarContadores(reg) {
+  lblFotosGuardadas.textContent = String(obtenerConteoFotos(reg));
+  lblCertificadosSubidos.textContent = String(obtenerConteoCertificados(reg));
+}
 
-              <!-- CAMPO DESPLEGABLE AL ELEGIR "Sí" -->
-              <div class="form-group full-width hidden" id="grupoDondeEstudia" style="display: none;">
-                <label for="inputDondeEstudia">¿Dónde estudia? (Institución / Universidad / Colegio) *</label>
-                <input
-                  type="text"
-                  id="inputDondeEstudia"
-                  maxlength="120"
-                  placeholder="Escribe el nombre de tu Universidad, Instituto o Colegio..."
-                />
-              </div>
+function esElegibleParaCertificados(reg) {
+  if (!reg) return false;
+  const textoCampos = [
+    reg.hojaOrigen,
+    reg.hojaBase,
+    reg.canton,
+    reg.cantonUbicado,
+    reg.grupoApoyo,
+    reg.subtutor,
+    reg.observacion
+  ]
+    .map(v => String(v || '').trim().toLowerCase())
+    .join(' | ');
 
-              <div class="form-group hidden" id="grupoCantonUbicacion">
-                <label for="selectCantonUbicado">Cantón donde realiza actividades *</label>
-                <select id="selectCantonUbicado">
-                  <option value="">-- Selecciona cantón --</option>
-                  <option value="Tulcán">Tulcán</option>
-                  <option value="Montúfar">Montúfar</option>
-                  <option value="Espejo">Espejo</option>
-                  <option value="Mira">Mira</option>
-                  <option value="Bolívar">Bolívar</option>
-                  <option value="San Pedro de Huaca">San Pedro de Huaca</option>
-                </select>
-              </div>
+  const esGrupoPrioritario = textoCampos.includes('grupo prioritario') || textoCampos.includes('prioritario');
+  const fueReasignadoPorTutor = Boolean(reg.reasignadoPorTutor) || textoCampos.includes('trasladado desde');
 
-              <div class="form-group full-width">
-                <label for="inputObservacion">Observación o novedad (opcional)</label>
-                <input
-                  type="text"
-                  id="inputObservacion"
-                  maxlength="140"
-                  placeholder="Ej: Asiste puntual / Cambio de horario autorizado"
-                />
-              </div>
-            </div>
-          </div>
+  return esGrupoPrioritario || fueReasignadoPorTutor;
+}
 
-          <!-- BLOQUE DE FOTO / EVIDENCIA -->
-          <div class="foto-section">
-            <label class="foto-label">Fotografía de Evidencia / Asistencia *</label>
-            <p class="foto-hint">
-              Puedes tomar una foto con la cámara o seleccionar una imagen. Se guardará automáticamente con tu número de cédula.
-            </p>
+function toggleCampoDondeEstudia(valor) {
+  if (!grupoDondeEstudia || !inputDondeEstudia) return;
+  if (valor === 'Sí') {
+    grupoDondeEstudia.classList.remove('hidden');
+    grupoDondeEstudia.style.display = 'block';
+    inputDondeEstudia.required = true;
+  } else {
+    grupoDondeEstudia.classList.add('hidden');
+    grupoDondeEstudia.style.display = 'none';
+    inputDondeEstudia.required = false;
+    inputDondeEstudia.value = '';
+  }
+}
 
-            <div class="foto-actions">
-              <label for="inputFotoCamara" class="btn btn-secondary">
-                📷 Tomar Foto
-              </label>
-              <input
-                type="file"
-                id="inputFotoCamara"
-                accept="image/*"
-                capture="user"
-                class="hidden-file"
-              />
+inputCedula.addEventListener('input', () => {
+  inputCedula.value = inputCedula.value.replace(/\D/g, '').slice(0, 10);
+});
 
-              <label for="inputFotoGaleria" class="btn btn-outline">
-                🖼️ Subir desde Galería
-              </label>
-              <input
-                type="file"
-                id="inputFotoGaleria"
-                accept="image/*"
-                class="hidden-file"
-              />
-            </div>
+formBuscar.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const cedula = inputCedula.value.trim();
 
-            <div id="previewContainer" class="preview-box hidden">
-              <img id="imgPreview" alt="Vista previa de evidencia" />
-              <button type="button" id="btnQuitarFoto" class="btn-remove-foto">
-                ✕ Quitar imagen
-              </button>
-            </div>
-          </div>
+  if (!/^[0-9]{10}$/.test(cedula)) {
+    mostrarAlerta(mensajeBusqueda, 'Ingresa un número de cédula válido de 10 dígitos.', 'error');
+    return;
+  }
 
-          <div class="submit-bar">
-            <button type="submit" id="btnGuardar" class="btn btn-success btn-lg">
-              Guardar Registro y Subir Evidencia
-            </button>
-          </div>
-        </form>
+  ocultarAlerta(mensajeBusqueda);
+  ocultarAlerta(mensajeGuardado);
+  ocultarAlerta(mensajeAdmin);
+  ocultarAlerta(mensajeCertificado);
+  seccionResultado.classList.add('hidden');
 
-        <div id="mensajeGuardado" class="alert hidden"></div>
-      </article>
+  btnBuscar.disabled = true;
+  btnBuscar.textContent = 'Buscando...';
 
-      <!-- TARJETA 3: ACTIVIDAD ADICIONAL — CAPACITACIÓN Y ENTREGA DE CERTIFICADOS -->
-      <article id="seccionCertificados" class="card cert-card hidden">
-        <div class="card-header row-between">
-          <div>
-            <span class="eyebrow-cert">🔓 SECCIÓN DESBLOQUEADA · GRUPO PRIORITARIO / REASIGNADO</span>
-            <h2>3. Capacitación Virtual y Entrega de Certificados</h2>
-          </div>
-          <span class="badge badge-info">Mínimo 2 / semana</span>
-        </div>
+  try {
+    const url = `${API_URL}?action=buscar&cedula=${encodeURIComponent(cedula)}&_t=${Date.now()}`;
+    const resp = await fetch(url);
+    const data = await resp.json();
 
-        <div class="cert-info-box">
-          <p class="cert-desc">
-            Esta sección aplica exclusivamente para beneficiarios de <strong>Grupo Prioritario</strong> o
-            <strong>reasignados mediante tutor</strong> en <strong>Jóvenes en Acción 4</strong>.
-          </p>
-          <ul class="cert-rules">
-            <li>📌 <strong>Escoge la plataforma oficial de tu preferencia</strong> entre las tres opciones habilitadas abajo.</li>
-            <li>📌 Completa los cursos de tu interés y obtén tus certificados aprobados.</li>
-            <li>📌 Debes subir en este apartado <strong>al menos dos (2) certificados por semana</strong> mediante fotografía o captura nítida.</li>
-          </ul>
+    if (!data.ok) {
+      mostrarAlerta(mensajeBusqueda, data.error || 'Error al consultar el registro.', 'error');
+      return;
+    }
 
-          <p class="platform-choose-label">Elige una plataforma de capacitación para ingresar:</p>
-          <div class="platform-grid">
-            <a
-              href="https://capacitateparaelempleo.org/cursos"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-platform"
-            >
-              🎓 Capacítate para el Empleo ↗
-            </a>
-            <a
-              href="https://elearning.trabajo.gob.ec/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-platform btn-platform-alt"
-            >
-              💼 Ministerio del Trabajo (E-Learning) ↗
-            </a>
-            <a
-              href="https://cursos.seps.gob.ec/login/index.php"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-platform btn-platform-seps"
-            >
-              🏛️ Cursos Virtuales SEPS ↗
-            </a>
-          </div>
-        </div>
+    if (!data.encontrado) {
+      mostrarAlerta(
+        mensajeBusqueda,
+        `No se encontró ningún beneficiario con la cédula ${cedula} en la Base Maestra V12.`,
+        'error'
+      );
+      return;
+    }
 
-        <form id="formCertificado" class="cert-form">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="selectPlataformaCert">Plataforma donde realizaste el curso *</label>
-              <select id="selectPlataformaCert" required>
-                <option value="">-- Selecciona plataforma --</option>
-                <option value="Capacítate para el Empleo">Capacítate para el Empleo</option>
-                <option value="Ministerio del Trabajo (E-Learning)">Ministerio del Trabajo (E-Learning)</option>
-                <option value="Cursos Virtuales SEPS">Cursos Virtuales SEPS</option>
-              </select>
-            </div>
+    registroActual = data.registro;
+    registroActual.fotosGuardadas = obtenerConteoFotos(registroActual);
+    registroActual.certificadosSubidos = obtenerConteoCertificados(registroActual);
+    renderizarFichaJoven(registroActual);
+    seccionResultado.classList.remove('hidden');
+  } catch (err) {
+    mostrarAlerta(
+      mensajeBusqueda,
+      'No se pudo conectar con el servidor. Verifica tu conexión a internet e inténtalo de nuevo.',
+      'error'
+    );
+  } finally {
+    btnBuscar.disabled = false;
+    btnBuscar.textContent = 'Buscar Registro';
+  }
+});
 
-            <div class="form-group">
-              <label for="selectSemanaCert">Semana de Entrega *</label>
-              <select id="selectSemanaCert" required>
-                <option value="">-- Selecciona semana --</option>
-                <option value="Semana 1 (Desde el 29)">Semana 1 (Desde el 29)</option>
-                <option value="Semana 2">Semana 2</option>
-                <option value="Semana 3">Semana 3</option>
-                <option value="Semana 4">Semana 4</option>
-                <option value="Semana Adicional">Semana Adicional</option>
-              </select>
-            </div>
+function renderizarFichaJoven(reg) {
+  lblNombre.textContent = reg.nombre || '—';
+  lblCedula.textContent = reg.cedula || '—';
+  lblCanton.textContent = reg.canton || '—';
+  lblHojaActual.textContent = reg.hojaOrigen || '—';
+  lblTutor.textContent = reg.tutorGeneral || '—';
+  lblHorario.textContent = reg.horario || 'Por confirmar';
+  lblGrupoApoyo.textContent = reg.grupoApoyo || '—';
+  lblSubtutorActual.textContent = reg.subtutor || 'Sin asignar';
+  lblEstudiaActual.textContent = reg.estudia || 'Por confirmar';
+  actualizarContadores(reg);
 
-            <div class="form-group full-width">
-              <label for="inputNombreCurso">Nombre del Curso Aprobado *</label>
-              <input
-                type="text"
-                id="inputNombreCurso"
-                maxlength="120"
-                placeholder="Ej: Atención al Cliente / Emprendimiento / Finanzas Personales"
-                required
-              />
-            </div>
-          </div>
+  if (reg.fechaConvocatoria) {
+    lblFechaConvocatoria.textContent = reg.fechaConvocatoria;
+    bannerFechaConvocatoria.classList.remove('hidden');
+  } else {
+    bannerFechaConvocatoria.classList.add('hidden');
+  }
 
-          <div class="foto-section cert-upload-box">
-            <label class="foto-label">Fotografía o Captura del Certificado (Solo Imagen JPG/PNG) *</label>
-            <p class="foto-hint">
-              Para optimizar el almacenamiento, sube únicamente una <strong>foto o captura de pantalla legible</strong> de tu certificado (no PDF). Se optimizará automáticamente antes de guardarse.
-            </p>
+  limpiarFoto();
+  limpiarCertificado();
+  inputObservacion.value = '';
 
-            <div class="foto-actions">
-              <label for="inputCertCamara" class="btn btn-secondary">
-                📷 Tomar Foto al Certificado
-              </label>
-              <input
-                type="file"
-                id="inputCertCamara"
-                accept="image/*"
-                capture="environment"
-                class="hidden-file"
-              />
+  const esSinUbicacion = reg.hojaOrigen === 'No Presentados' || reg.hojaOrigen === 'Sin Cantón';
+  if (esSinUbicacion) {
+    grupoCantonUbicacion.classList.remove('hidden');
+    selectCantonUbicado.required = true;
+  } else {
+    grupoCantonUbicacion.classList.add('hidden');
+    selectCantonUbicado.required = false;
+    selectCantonUbicado.value = '';
+  }
 
-              <label for="inputArchivoCertificado" class="btn btn-outline">
-                🖼️ Subir Captura / Imagen desde Galería
-              </label>
-              <input
-                type="file"
-                id="inputArchivoCertificado"
-                accept="image/*"
-                class="hidden-file"
-              />
-            </div>
+  const habilitadoCertificados = esElegibleParaCertificados(reg);
+  seccionCertificados.classList.toggle('hidden', !habilitadoCertificados);
 
-            <div id="previewCertContainer" class="preview-box hidden">
-              <img id="imgCertPreview" alt="Vista previa del certificado" />
-              <div class="cert-meta-row">
-                <span id="lblInfoPesoCert" class="cert-size-badge">Imagen optimizada</span>
-                <button type="button" id="btnQuitarCert" class="btn-remove-foto">✕ Quitar imagen</button>
-              </div>
-            </div>
-          </div>
+  if (reg.yaActualizo) {
+    badgeEstado.textContent = 'Datos Confirmados';
+    badgeEstado.className = 'badge badge-done';
+    bloqueActualizacionDatos.classList.add('hidden');
+    selectEstudia.required = false;
+    selectSubtutor.required = false;
+    toggleCampoDondeEstudia('No');
+    subtituloFormulario.textContent =
+      'Tus datos base ya fueron confirmados. Sube aquí tu nueva fotografía de asistencia o evidencia.';
+    btnGuardar.textContent = 'Subir Nueva Evidencia Fotográfica';
+  } else {
+    badgeEstado.textContent = 'Pendiente de Confirmar';
+    badgeEstado.className = 'badge badge-pending';
+    bloqueActualizacionDatos.classList.remove('hidden');
+    selectEstudia.required = true;
+    selectSubtutor.required = true;
+    selectEstudia.value = '';
+    selectSubtutor.value = '';
+    toggleCampoDondeEstudia('');
+    subtituloFormulario.textContent =
+      'Confirma si estudias actualmente, verifica tu subtutor y adjunta tu fotografía de asistencia.';
+    btnGuardar.textContent = 'Guardar Registro y Subir Evidencia';
+  }
+}
 
-          <button type="submit" id="btnSubirCertificado" class="btn btn-primary btn-lg">
-            📤 Subir Foto de Certificado
-          </button>
-        </form>
+btnToggleAdmin.addEventListener('click', () => {
+  boxAdminReasignar.classList.toggle('hidden');
+  ocultarAlerta(mensajeAdmin);
+});
 
-        <div id="mensajeCertificado" class="alert hidden"></div>
-      </article>
-    </section>
-  </main>
+btnEjecutarTraslado.addEventListener('click', async () => {
+  if (!registroActual) return;
+  const nuevaHoja = selectNuevaHoja.value.trim();
+  const pin = inputPinAdmin.value.trim();
 
-  <footer class="footer">
-    <p>Programa Jóvenes en Acción 4 · Provincia del Carchi · Versión V12</p>
-  </footer>
+  if (!nuevaHoja) {
+    mostrarAlerta(mensajeAdmin, 'Selecciona la pestaña o grupo de destino.', 'error');
+    return;
+  }
+  if (!pin) {
+    mostrarAlerta(mensajeAdmin, 'Ingresa el PIN de tutor para autorizar el traslado.', 'error');
+    return;
+  }
 
-  <!-- Control inmediato para el despliegue de "¿Dónde estudia?" -->
-  <script>
-    function toggleCampoDondeEstudia(valor) {
-      var grupo = document.getElementById('grupoDondeEstudia');
-      var input = document.getElementById('inputDondeEstudia');
-      if (!grupo || !input) return;
+  btnEjecutarTraslado.disabled = true;
+  btnEjecutarTraslado.textContent = 'Trasladando...';
+  ocultarAlerta(mensajeAdmin);
 
-      if (valor === 'Sí') {
-        grupo.classList.remove('hidden');
-        grupo.style.display = 'block';
-        input.required = true;
-        input.focus();
-      } else {
-        grupo.classList.add('hidden');
-        grupo.style.display = 'none';
-        input.required = false;
-        input.value = '';
+  try {
+    const data = await postConReintento({
+      token: TOKEN_SEGURIDAD,
+      action: 'reasignar_hoja',
+      cedula: registroActual.cedula,
+      nuevaHoja: nuevaHoja,
+      pin: pin
+    }, btnEjecutarTraslado, 'Trasladando');
+
+    if (!data.ok) {
+      mostrarAlerta(mensajeAdmin, data.error || 'No se pudo completar el traslado.', 'error');
+      return;
+    }
+
+    if (data.registro) {
+      registroActual = data.registro;
+      registroActual.reasignadoPorTutor = true;
+      registroActual.fotosGuardadas = obtenerConteoFotos(registroActual);
+      registroActual.certificadosSubidos = obtenerConteoCertificados(registroActual);
+      renderizarFichaJoven(registroActual);
+    }
+    inputPinAdmin.value = '';
+    selectNuevaHoja.value = '';
+    mostrarAlerta(
+      mensajeAdmin,
+      `✓ Registro trasladado correctamente a "${data.hojaDestino}". Sección de certificados habilitada.`,
+      'success'
+    );
+  } catch (err) {
+    mostrarAlerta(mensajeAdmin, 'Error de red al intentar trasladar el registro.', 'error');
+  } finally {
+    btnEjecutarTraslado.disabled = false;
+    btnEjecutarTraslado.textContent = 'Ejecutar Traslado';
+  }
+});
+
+function comprimirImagen(file, maxWidth, calidad, callbackOk, callbackError) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    callbackError('Formato no permitido. Selecciona únicamente una fotografía o captura de pantalla (JPG/PNG), no PDF.');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      let width = img.width;
+      let height = img.height;
+
+      if (width > maxWidth) {
+        height = Math.round((height * maxWidth) / width);
+        width = maxWidth;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', calidad);
+      const base64 = dataUrl.split(',')[1];
+      const pesoKb = Math.round((base64.length * 3) / 4 / 1024);
+
+      callbackOk({ dataUrl, base64, mime: 'image/jpeg', pesoKb });
+    };
+    img.onerror = () => callbackError('No se pudo procesar la imagen. Intenta con una captura de pantalla.');
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function manejarFotoAsistencia(file) {
+  if (!file) return;
+  btnGuardar.disabled = true;
+  btnGuardar.textContent = 'Optimizando foto...';
+
+  comprimirImagen(
+    file,
+    850,
+    0.68,
+    (res) => {
+      fotoBase64 = res.base64;
+      fotoMime = res.mime;
+      imgPreview.src = res.dataUrl;
+      previewContainer.classList.remove('hidden');
+      ocultarAlerta(mensajeGuardado);
+      btnGuardar.disabled = false;
+      btnGuardar.textContent = registroActual && registroActual.yaActualizo
+        ? 'Subir Nueva Evidencia Fotográfica'
+        : 'Guardar Registro y Subir Evidencia';
+    },
+    (errMsg) => {
+      limpiarFoto();
+      mostrarAlerta(mensajeGuardado, errMsg, 'error');
+      btnGuardar.disabled = false;
+      btnGuardar.textContent = registroActual && registroActual.yaActualizo
+        ? 'Subir Nueva Evidencia Fotográfica'
+        : 'Guardar Registro y Subir Evidencia';
+    }
+  );
+}
+
+inputFotoCamara.addEventListener('change', (e) => {
+  if (e.target.files && e.target.files[0]) manejarFotoAsistencia(e.target.files[0]);
+  e.target.value = '';
+});
+
+inputFotoGaleria.addEventListener('change', (e) => {
+  if (e.target.files && e.target.files[0]) manejarFotoAsistencia(e.target.files[0]);
+  e.target.value = '';
+});
+
+function limpiarFoto() {
+  fotoBase64 = '';
+  fotoMime = 'image/jpeg';
+  imgPreview.removeAttribute('src');
+  previewContainer.classList.add('hidden');
+  inputFotoCamara.value = '';
+  inputFotoGaleria.value = '';
+}
+
+btnQuitarFoto.addEventListener('click', limpiarFoto);
+
+formRegistro.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!registroActual) return;
+
+  const actualizarDatos = !registroActual.yaActualizo;
+  let estudia = registroActual.estudia || '';
+  let subtutor = registroActual.subtutor || '';
+  let dondeEstudia = '';
+  let cantonUbicado = registroActual.cantonUbicado || registroActual.hojaOrigen || '';
+  let observacion = inputObservacion.value.trim();
+
+  if (actualizarDatos) {
+    estudia = selectEstudia.value.trim();
+    subtutor = selectSubtutor.value.trim();
+    dondeEstudia = inputDondeEstudia.value.trim();
+
+    if (!estudia || !subtutor) {
+      mostrarAlerta(mensajeGuardado, 'Completa si estudias actualmente y selecciona tu subtutor o reasignación.', 'error');
+      return;
+    }
+
+    if (estudia === 'Sí') {
+      if (!dondeEstudia) {
+        mostrarAlerta(mensajeGuardado, 'Indica dónde estudias (Universidad, Instituto o Colegio).', 'error');
+        inputDondeEstudia.focus();
+        return;
+      }
+      observacion = observacion
+        ? `Estudia en: ${dondeEstudia} | ${observacion}`
+        : `Estudia en: ${dondeEstudia}`;
+    }
+
+    const esSinUbicacion = registroActual.hojaOrigen === 'No Presentados' || registroActual.hojaOrigen === 'Sin Cantón';
+    if (esSinUbicacion) {
+      cantonUbicado = selectCantonUbicado.value.trim();
+      if (!cantonUbicado) {
+        mostrarAlerta(mensajeGuardado, 'Selecciona el cantón donde realiza actividades.', 'error');
+        return;
       }
     }
-  </script>
+  }
 
-  <script>
-    window.JEA4_CONFIG = {
-      apiUrl: 'https://script.google.com/macros/s/AKfycbxqPXZgf_m5RBI8vZQTBmMjqP0comWW6mQDP1CqRpRnsj57aMO2WM-9v0-dv94rTYnJ8A/exec',
-      token: 'JEA4Carchi2026',
-      esElegibleParaCertificados: function (reg) {
-        if (!reg) return false;
-        const texto = [
-          reg.hojaOrigen,
-          reg.hojaBase,
-          reg.canton,
-          reg.cantonUbicado,
-          reg.grupoApoyo,
-          reg.subtutor,
-          reg.observacion
-        ]
-          .map(v => String(v || '').trim().toLowerCase())
-          .join(' | ');
-        const esPrioritario = texto.includes('grupo prioritario') || texto.includes('prioritario');
-        const fueReasignado = Boolean(reg.reasignadoPorTutor) || texto.includes('trasladado desde');
-        return esPrioritario || fueReasignado;
+  if (!fotoBase64) {
+    mostrarAlerta(mensajeGuardado, 'Debes tomar o seleccionar una fotografía de evidencia antes de guardar.', 'error');
+    return;
+  }
+
+  btnGuardar.disabled = true;
+  btnGuardar.textContent = 'Guardando en nube...';
+  ocultarAlerta(mensajeGuardado);
+
+  try {
+    const data = await postConReintento({
+      token: TOKEN_SEGURIDAD,
+      action: 'registrar',
+      cedula: registroActual.cedula,
+      nombre: registroActual.nombre,
+      tutorGeneral: registroActual.tutorGeneral,
+      hojaOrigen: registroActual.hojaOrigen,
+      filaOrigen: registroActual.filaOrigen,
+      actualizarDatos: actualizarDatos,
+      estudia: estudia,
+      dondeEstudia: dondeEstudia,
+      subtutor: subtutor,
+      cantonUbicado: cantonUbicado,
+      observacion: observacion,
+      reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
+      selfieBase64: fotoBase64,
+      selfieMime: fotoMime
+    }, btnGuardar, 'Guardando en nube');
+
+    if (!data.ok) {
+      mostrarAlerta(mensajeGuardado, data.error || 'No se pudo guardar el registro.', 'error');
+      return;
+    }
+
+    registroActual.fotosGuardadas = obtenerConteoFotos(registroActual) + 1;
+
+    if (actualizarDatos) {
+      registroActual.yaActualizo = true;
+      registroActual.estudia = estudia;
+      registroActual.subtutor = subtutor;
+      registroActual.observacion = observacion;
+      if (data.hojaDestino) {
+        registroActual.hojaOrigen = data.hojaDestino;
+        registroActual.cantonUbicado = data.hojaDestino;
       }
-    };
-  </script>
-  <script src="app.js?v=6"></script>
-</body>
-</html>
+      if (data.filaDestino) {
+        registroActual.filaOrigen = data.filaDestino;
+      }
+      renderizarFichaJoven(registroActual);
+    } else {
+      actualizarContadores(registroActual);
+      limpiarFoto();
+      inputObservacion.value = '';
+    }
+
+    const msgCert = esElegibleParaCertificados(registroActual)
+      ? ' ¡Sección de certificados habilitada!'
+      : '';
+    mostrarAlerta(
+      mensajeGuardado,
+      `✓ Registro guardado correctamente. Pestaña actual: "${registroActual.hojaOrigen}".${msgCert}`,
+      'success'
+    );
+  } catch (err) {
+    mostrarAlerta(
+      mensajeGuardado,
+      'Ocurrió un error al enviar los datos o la foto. Verifica tu conexión e inténtalo nuevamente.',
+      'error'
+    );
+  } finally {
+    btnGuardar.disabled = false;
+    btnGuardar.textContent = registroActual && registroActual.yaActualizo
+      ? 'Subir Nueva Evidencia Fotográfica'
+      : 'Guardar Registro y Subir Evidencia';
+  }
+});
+
+function manejarImagenCertificado(file) {
+  if (!file) return;
+  btnSubirCertificado.disabled = true;
+  btnSubirCertificado.textContent = 'Optimizando imagen...';
+
+  comprimirImagen(
+    file,
+    1000,
+    0.72,
+    (res) => {
+      certBase64 = res.base64;
+      certMime = res.mime;
+      imgCertPreview.src = res.dataUrl;
+      lblInfoPesoCert.textContent = `Imagen optimizada (~${res.pesoKb} KB · JPG)`;
+      previewCertContainer.classList.remove('hidden');
+      ocultarAlerta(mensajeCertificado);
+      btnSubirCertificado.disabled = false;
+      btnSubirCertificado.textContent = '📤 Subir Foto de Certificado';
+    },
+    (errMsg) => {
+      limpiarCertificado();
+      mostrarAlerta(mensajeCertificado, errMsg, 'error');
+      btnSubirCertificado.disabled = false;
+      btnSubirCertificado.textContent = '📤 Subir Foto de Certificado';
+    }
+  );
+}
+
+inputCertCamara.addEventListener('change', (e) => {
+  if (e.target.files && e.target.files[0]) manejarImagenCertificado(e.target.files[0]);
+  e.target.value = '';
+});
+
+inputArchivoCertificado.addEventListener('change', (e) => {
+  if (e.target.files && e.target.files[0]) manejarImagenCertificado(e.target.files[0]);
+  e.target.value = '';
+});
+
+function limpiarCertificado() {
+  certBase64 = '';
+  certMime = 'image/jpeg';
+  imgCertPreview.removeAttribute('src');
+  previewCertContainer.classList.add('hidden');
+  inputCertCamara.value = '';
+  inputArchivoCertificado.value = '';
+}
+
+btnQuitarCert.addEventListener('click', limpiarCertificado);
+
+formCertificado.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!registroActual) return;
+
+  if (!esElegibleParaCertificados(registroActual)) {
+    mostrarAlerta(
+      mensajeCertificado,
+      'Esta sección aplica solo para Grupo Prioritario o jóvenes reasignados por tutor.',
+      'error'
+    );
+    return;
+  }
+
+  const plataforma = selectPlataformaCert.value.trim();
+  const semana = selectSemanaCert.value.trim();
+  const nombreCurso = inputNombreCurso.value.trim();
+
+  if (!plataforma || !semana || !nombreCurso) {
+    mostrarAlerta(mensajeCertificado, 'Completa la plataforma, la semana y el nombre del curso aprobado.', 'error');
+    return;
+  }
+
+  if (!certBase64) {
+    mostrarAlerta(mensajeCertificado, 'Adjunta o toma una foto legible de tu certificado (JPG/PNG).', 'error');
+    return;
+  }
+
+  btnSubirCertificado.disabled = true;
+  btnSubirCertificado.textContent = 'Subiendo certificado...';
+  ocultarAlerta(mensajeCertificado);
+
+  try {
+    const obsCert = `CERTIFICADO [${semana}] · ${plataforma} · Curso: ${nombreCurso}`;
+    const data = await postConReintento({
+      token: TOKEN_SEGURIDAD,
+      action: 'registrar',
+      tipoEvidencia: 'CERTIFICADO',
+      cedula: registroActual.cedula,
+      nombre: registroActual.nombre,
+      tutorGeneral: registroActual.tutorGeneral,
+      hojaOrigen: registroActual.hojaOrigen,
+      filaOrigen: registroActual.filaOrigen,
+      actualizarDatos: false,
+      estudia: registroActual.estudia,
+      subtutor: registroActual.subtutor,
+      cantonUbicado: registroActual.cantonUbicado || registroActual.hojaOrigen,
+      observacion: obsCert,
+      reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
+      selfieBase64: certBase64,
+      selfieMime: certMime
+    }, btnSubirCertificado, 'Subiendo certificado');
+
+    if (!data.ok) {
+      mostrarAlerta(mensajeCertificado, data.error || 'No se pudo subir el certificado.', 'error');
+      return;
+    }
+
+    registroActual.certificadosSubidos = obtenerConteoCertificados(registroActual) + 1;
+    actualizarContadores(registroActual);
+
+    inputNombreCurso.value = '';
+    limpiarCertificado();
+    mostrarAlerta(
+      mensajeCertificado,
+      `✓ Certificado de "${nombreCurso}" (${semana}) registrado correctamente.`,
+      'success'
+    );
+  } catch (err) {
+    mostrarAlerta(
+      mensajeCertificado,
+      'Error de red al subir el certificado. Inténtalo nuevamente.',
+      'error'
+    );
+  } finally {
+    btnSubirCertificado.disabled = false;
+    btnSubirCertificado.textContent = '📤 Subir Foto de Certificado';
+  }
+});
+
+function mostrarAlerta(el, texto, tipo) {
+  el.textContent = texto;
+  el.className = `alert alert-${tipo}`;
+  el.classList.remove('hidden');
+}
+
+function ocultarAlerta(el) {
+  el.textContent = '';
+  el.className = 'alert hidden';
+}
