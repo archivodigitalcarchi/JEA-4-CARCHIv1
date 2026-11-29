@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -131,13 +131,23 @@
 
           <div id="boxAdminReasignar" class="admin-box hidden">
             <p class="admin-note">
-              Traslada físicamente este registro hacia otra pestaña de la Base Maestra (conservando su cantón de domicilio y actualizando el Buscador).
+              Traslada físicamente este registro hacia otra pestaña o grupo de la Base Maestra (conservando su cantón de domicilio y actualizando el Buscador).
             </p>
             <div class="admin-grid">
               <div>
                 <label for="selectNuevaHoja">Pestaña / Grupo Destino</label>
                 <select id="selectNuevaHoja">
                   <option value="">-- Selecciona destino --</option>
+                  <option value="GRUPO 1">GRUPO 1</option>
+                  <option value="GRUPO 2">GRUPO 2</option>
+                  <option value="GRUPO 3">GRUPO 3</option>
+                  <option value="GRUPO 4">GRUPO 4</option>
+                  <option value="GRUPO 5">GRUPO 5</option>
+                  <option value="GRUPO 6">GRUPO 6</option>
+                  <option value="GRUPO 7">GRUPO 7</option>
+                  <option value="GRUPO 8">GRUPO 8</option>
+                  <option value="GRUPO 9">GRUPO 9</option>
+                  <option value="GRUPO 10">GRUPO 10</option>
                   <option value="Grupo Prioritario">Grupo Prioritario</option>
                   <option value="Fin de Semana">Fin de Semana</option>
                   <option value="Ximena">Ximena</option>
@@ -272,7 +282,7 @@
       <article id="seccionCertificados" class="card cert-card hidden">
         <div class="card-header row-between">
           <div>
-            <span class="eyebrow-cert">🔓 SECCIÓN DESBLOQUEADA · ACTIVIDAD ADICIONAL</span>
+            <span class="eyebrow-cert">🔓 SECCIÓN DESBLOQUEADA · GRUPO PRIORITARIO / REASIGNADO</span>
             <h2>3. Capacitación Virtual y Entrega de Certificados</h2>
           </div>
           <span class="badge badge-info">Mínimo 2 / semana</span>
@@ -280,9 +290,8 @@
 
         <div class="cert-info-box">
           <p class="cert-desc">
-            Como parte de tu formación integral en <strong>Jóvenes en Acción 4</strong>, esta es una
-            <strong>actividad adicional de cumplimiento obligatorio</strong> que podrás desarrollar de manera continua
-            <strong>a partir del 29</strong>.
+            Esta sección aplica exclusivamente para beneficiarios de <strong>Grupo Prioritario</strong> o
+            <strong>reasignados mediante tutor</strong> en <strong>Jóvenes en Acción 4</strong>.
           </p>
           <ul class="cert-rules">
             <li>📌 <strong>Escoge la plataforma oficial de tu preferencia</strong> entre las tres opciones habilitadas abajo.</li>
@@ -498,6 +507,26 @@
       lblCertificadosSubidos.textContent = String(certs);
     }
 
+    function esElegibleParaCertificados(reg) {
+      if (!reg) return false;
+      const textoCampos = [
+        reg.hojaOrigen,
+        reg.hojaBase,
+        reg.canton,
+        reg.cantonUbicado,
+        reg.grupoApoyo,
+        reg.subtutor,
+        reg.observacion
+      ]
+        .map(v => String(v || '').trim().toLowerCase())
+        .join(' | ');
+
+      const esGrupoPrioritario = textoCampos.includes('grupo prioritario') || textoCampos.includes('prioritario');
+      const fueReasignadoPorTutor = Boolean(reg.reasignadoPorTutor) || textoCampos.includes('trasladado desde');
+
+      return esGrupoPrioritario || fueReasignadoPorTutor;
+    }
+
     function toggleCampoDondeEstudia(valor) {
       if (!grupoDondeEstudia || !inputDondeEstudia) return;
       if (valor === 'Sí') {
@@ -603,6 +632,9 @@
         selectCantonUbicado.value = '';
       }
 
+      const habilitadoCertificados = esElegibleParaCertificados(reg);
+      seccionCertificados.classList.toggle('hidden', !habilitadoCertificados);
+
       if (reg.yaActualizo) {
         badgeEstado.textContent = 'Datos Confirmados';
         badgeEstado.className = 'badge badge-done';
@@ -613,7 +645,6 @@
         subtituloFormulario.textContent =
           'Tus datos base ya fueron confirmados. Sube aquí tu nueva fotografía de asistencia o evidencia.';
         btnGuardar.textContent = 'Subir Nueva Evidencia Fotográfica';
-        seccionCertificados.classList.remove('hidden');
       } else {
         badgeEstado.textContent = 'Pendiente de Confirmar';
         badgeEstado.className = 'badge badge-pending';
@@ -626,7 +657,6 @@
         subtituloFormulario.textContent =
           'Confirma si estudias actualmente, verifica tu subtutor y adjunta tu fotografía de asistencia.';
         btnGuardar.textContent = 'Guardar Registro y Subir Evidencia';
-        seccionCertificados.classList.add('hidden');
       }
     }
 
@@ -669,13 +699,14 @@
 
         if (data.registro) {
           registroActual = data.registro;
+          registroActual.reasignadoPorTutor = true;
           registroActual.fotosGuardadas = obtenerConteoFotos(registroActual);
           registroActual.certificadosSubidos = obtenerConteoCertificados(registroActual);
           renderizarFichaJoven(registroActual);
         }
         inputPinAdmin.value = '';
         selectNuevaHoja.value = '';
-        mostrarAlerta(mensajeAdmin, `✓ Registro trasladado correctamente a "${data.hojaDestino}".`, 'success');
+        mostrarAlerta(mensajeAdmin, `✓ Registro trasladado correctamente a "${data.hojaDestino}". Sección de certificados habilitada.`, 'success');
       } catch (err) {
         mostrarAlerta(mensajeAdmin, 'Error de red al intentar trasladar el registro.', 'error');
       } finally {
@@ -839,6 +870,7 @@
           subtutor: subtutor,
           cantonUbicado: cantonUbicado,
           observacion: observacion,
+          reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
           selfieBase64: fotoBase64,
           selfieMime: fotoMime
         }, btnGuardar, 'Guardando en nube');
@@ -854,6 +886,7 @@
           registroActual.yaActualizo = true;
           registroActual.estudia = estudia;
           registroActual.subtutor = subtutor;
+          registroActual.observacion = observacion;
           if (data.hojaDestino) {
             registroActual.hojaOrigen = data.hojaDestino;
             registroActual.cantonUbicado = data.hojaDestino;
@@ -868,9 +901,12 @@
           inputObservacion.value = '';
         }
 
+        const msgCert = esElegibleParaCertificados(registroActual)
+          ? ' ¡Sección de certificados habilitada!'
+          : '';
         mostrarAlerta(
           mensajeGuardado,
-          `✓ Registro guardado correctamente. Pestaña actual: "${registroActual.hojaOrigen}". ¡Sección de certificados habilitada!`,
+          `✓ Registro guardado correctamente. Pestaña actual: "${registroActual.hojaOrigen}".${msgCert}`,
           'success'
         );
       } catch (err) {
@@ -940,6 +976,15 @@
       e.preventDefault();
       if (!registroActual) return;
 
+      if (!esElegibleParaCertificados(registroActual)) {
+        mostrarAlerta(
+          mensajeCertificado,
+          'Esta sección aplica solo para Grupo Prioritario o jóvenes reasignados por tutor.',
+          'error'
+        );
+        return;
+      }
+
       const plataforma = selectPlataformaCert.value.trim();
       const semana = selectSemanaCert.value.trim();
       const nombreCurso = inputNombreCurso.value.trim();
@@ -974,6 +1019,7 @@
           subtutor: registroActual.subtutor,
           cantonUbicado: registroActual.cantonUbicado || registroActual.hojaOrigen,
           observacion: obsCert,
+          reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
           selfieBase64: certBase64,
           selfieMime: certMime
         }, btnSubirCertificado, 'Subiendo certificado');
