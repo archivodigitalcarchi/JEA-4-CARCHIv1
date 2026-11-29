@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jóvenes en Acción 4 · Carchi — Control y Evidencias</title>
+  <link rel="icon" type="image/jpeg" href="IMG_2891.jpeg" />
+  <link rel="apple-touch-icon" href="IMG_2891.jpeg" />
+  <meta name="apple-mobile-web-app-title" content="Jóvenes en Acción 4 · Carchi" />
+  <meta name="application-name" content="Jóvenes en Acción 4 · Carchi" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -68,11 +72,11 @@
           <span id="badgeEstado" class="badge badge-pending">Pendiente</span>
         </div>
 
-        <!-- BANNER DESTACADO DE FECHA DE CONVOCATORIA -->
+        <!-- BANNER DESTACADO DE FECHA DE CONVOCATORIA (FILA 1 DEL GRUPO) -->
         <div id="bannerFechaConvocatoria" class="fecha-banner hidden">
           <span class="fecha-icon">📅</span>
           <div>
-            <small>FECHA DE CONVOCATORIA</small>
+            <small>CONVOCATORIA / FECHA ASIGNADA</small>
             <strong id="lblFechaConvocatoria">—</strong>
           </div>
         </div>
@@ -110,6 +114,14 @@
             <span class="dato-label">¿Estudia actualmente?</span>
             <strong id="lblEstudiaActual">—</strong>
           </div>
+          <div class="dato-box">
+            <span class="dato-label">Fotos Guardadas</span>
+            <strong id="lblFotosGuardadas">0</strong>
+          </div>
+          <div class="dato-box">
+            <span class="dato-label">Certificados Subidos</span>
+            <strong id="lblCertificadosSubidos">0</strong>
+          </div>
         </div>
 
         <!-- PANEL ADMINISTRATIVO DE TRASLADO CON PIN 2026 -->
@@ -120,13 +132,23 @@
 
           <div id="boxAdminReasignar" class="admin-box hidden">
             <p class="admin-note">
-              Traslada físicamente este registro hacia otra pestaña de la Base Maestra (conservando su cantón de domicilio y actualizando el Buscador).
+              Traslada físicamente este registro hacia otra pestaña o grupo de la Base Maestra (conservando su cantón de domicilio y actualizando el Buscador).
             </p>
             <div class="admin-grid">
               <div>
                 <label for="selectNuevaHoja">Pestaña / Grupo Destino</label>
                 <select id="selectNuevaHoja">
                   <option value="">-- Selecciona destino --</option>
+                  <option value="GRUPO 1">GRUPO 1</option>
+                  <option value="GRUPO 2">GRUPO 2</option>
+                  <option value="GRUPO 3">GRUPO 3</option>
+                  <option value="GRUPO 4">GRUPO 4</option>
+                  <option value="GRUPO 5">GRUPO 5</option>
+                  <option value="GRUPO 6">GRUPO 6</option>
+                  <option value="GRUPO 7">GRUPO 7</option>
+                  <option value="GRUPO 8">GRUPO 8</option>
+                  <option value="GRUPO 9">GRUPO 9</option>
+                  <option value="GRUPO 10">GRUPO 10</option>
                   <option value="Grupo Prioritario">Grupo Prioritario</option>
                   <option value="Fin de Semana">Fin de Semana</option>
                   <option value="Ximena">Ximena</option>
@@ -285,7 +307,7 @@
       <article id="seccionCertificados" class="card cert-card hidden">
         <div class="card-header row-between">
           <div>
-            <span class="eyebrow-cert">🔓 SECCIÓN DESBLOQUEADA · ACTIVIDAD ADICIONAL</span>
+            <span class="eyebrow-cert">🔓 SECCIÓN DESBLOQUEADA · GRUPO PRIORITARIO / REASIGNADO</span>
             <h2>3. Capacitación Virtual y Entrega de Certificados</h2>
           </div>
           <span class="badge badge-info">Mínimo 2 / semana</span>
@@ -293,9 +315,8 @@
 
         <div class="cert-info-box">
           <p class="cert-desc">
-            Como parte de tu formación integral en <strong>Jóvenes en Acción 4</strong>, esta es una
-            <strong>actividad adicional de cumplimiento obligatorio</strong> que podrás desarrollar de manera continua
-            <strong>a partir del 29</strong>.
+            Esta sección aplica exclusivamente para beneficiarios de <strong>Grupo Prioritario</strong> o
+            <strong>reasignados mediante tutor</strong> en <strong>Jóvenes en Acción 4</strong>.
           </p>
           <ul class="cert-rules">
             <li>📌 <strong>Escoge la plataforma oficial de tu preferencia</strong> entre las tres opciones habilitadas abajo.</li>
@@ -441,6 +462,29 @@
     }
   </script>
 
+  <script>
+    window.JEA4_CONFIG = {
+      apiUrl: 'https://script.google.com/macros/s/AKfycbxqPXZgf_m5RBI8vZQTBmMjqP0comWW6mQDP1CqRpRnsj57aMO2WM-9v0-dv94rTYnJ8A/exec',
+      token: 'JEA4Carchi2026',
+      esElegibleParaCertificados: function (reg) {
+        if (!reg) return false;
+        const texto = [
+          reg.hojaOrigen,
+          reg.hojaBase,
+          reg.canton,
+          reg.cantonUbicado,
+          reg.grupoApoyo,
+          reg.subtutor,
+          reg.observacion
+        ]
+          .map(v => String(v || '').trim().toLowerCase())
+          .join(' | ');
+        const esPrioritario = texto.includes('grupo prioritario') || texto.includes('prioritario');
+        const fueReasignado = Boolean(reg.reasignadoPorTutor) || texto.includes('trasladado desde');
+        return esPrioritario || fueReasignado;
+      }
+    };
+  </script>
   <script src="app.js?v=6"></script>
 </body>
 </html>
