@@ -72,6 +72,8 @@
           <span id="badgeEstado" class="badge badge-pending">Pendiente</span>
         </div>
 
+        <div id="alertaRepeticion" class="alert alert-info hidden"></div>
+
         <div id="bannerFechaConvocatoria" class="fecha-banner hidden">
           <span class="fecha-icon">📅</span>
           <div>
@@ -112,6 +114,10 @@
           <div class="dato-box">
             <span class="dato-label">¿Estudia actualmente?</span>
             <strong id="lblEstudiaActual">—</strong>
+          </div>
+          <div class="dato-box">
+            <span class="dato-label">Validaciones con Foto</span>
+            <strong id="lblValidacionesFoto">0</strong>
           </div>
         </div>
 
@@ -387,6 +393,7 @@
 
     const lblNombre = document.getElementById('lblNombre');
     const badgeEstado = document.getElementById('badgeEstado');
+    const alertaRepeticion = document.getElementById('alertaRepeticion');
     const bannerFechaConvocatoria = document.getElementById('bannerFechaConvocatoria');
     const lblFechaConvocatoria = document.getElementById('lblFechaConvocatoria');
     const lblCedula = document.getElementById('lblCedula');
@@ -397,6 +404,7 @@
     const lblGrupoApoyo = document.getElementById('lblGrupoApoyo');
     const lblSubtutorActual = document.getElementById('lblSubtutorActual');
     const lblEstudiaActual = document.getElementById('lblEstudiaActual');
+    const lblValidacionesFoto = document.getElementById('lblValidacionesFoto');
 
     const btnToggleAdmin = document.getElementById('btnToggleAdmin');
     const boxAdminReasignar = document.getElementById('boxAdminReasignar');
@@ -458,6 +466,32 @@
       }
     }
 
+    function obtenerConteoValidaciones(reg) {
+      if (!reg) return 0;
+      const num = Number(
+        reg.vecesValidadoConFoto ??
+        reg.validacionesConFoto ??
+        reg.totalValidaciones ??
+        (reg.yaActualizo ? 1 : 0)
+      );
+      return Number.isFinite(num) && num > 0 ? num : 0;
+    }
+
+    function actualizarIndicadorValidaciones(reg) {
+      const conteo = obtenerConteoValidaciones(reg);
+      lblValidacionesFoto.textContent = conteo === 1 ? '1 vez' : `${conteo} veces`;
+
+      if (conteo > 0) {
+        mostrarAlerta(
+          alertaRepeticion,
+          `⚠️ Control anti-repetición: Esta cédula ya ingresó y validó con fotografía ${conteo === 1 ? '1 vez' : conteo + ' veces'}. Revisa si ya fue validada antes de subir otra foto.`,
+          'info'
+        );
+      } else {
+        ocultarAlerta(alertaRepeticion);
+      }
+    }
+
     function toggleCampoDondeEstudia(valor) {
       if (!grupoDondeEstudia || !inputDondeEstudia) return;
       if (valor === 'Sí') {
@@ -514,6 +548,7 @@
         }
 
         registroActual = data.registro;
+        registroActual.vecesValidadoConFoto = obtenerConteoValidaciones(registroActual);
         renderizarFichaJoven(registroActual);
         seccionResultado.classList.remove('hidden');
       } catch (err) {
@@ -538,6 +573,7 @@
       lblGrupoApoyo.textContent = reg.grupoApoyo || '—';
       lblSubtutorActual.textContent = reg.subtutor || 'Sin asignar';
       lblEstudiaActual.textContent = reg.estudia || 'Por confirmar';
+      actualizarIndicadorValidaciones(reg);
 
       if (reg.fechaConvocatoria) {
         lblFechaConvocatoria.textContent = reg.fechaConvocatoria;
@@ -727,6 +763,16 @@
         return;
       }
 
+      const conteoPrevio = obtenerConteoValidaciones(registroActual);
+      if (conteoPrevio > 0) {
+        const confirmarDuplicado = confirm(
+          `Esta cédula ya tiene ${conteoPrevio === 1 ? '1 validación con foto' : conteoPrevio + ' validaciones con foto'}. ¿Deseas guardar otra validación de todas formas?`
+        );
+        if (!confirmarDuplicado) {
+          return;
+        }
+      }
+
       const actualizarDatos = !registroActual.yaActualizo;
       if (actualizarDatos) {
         if (!selectEstudia.value) {
@@ -774,6 +820,7 @@
           subtutor: actualizarDatos ? selectSubtutor.value : registroActual.subtutor,
           cantonUbicado: selectCantonUbicado.value || registroActual.hojaOrigen,
           observacion: observacionFinal,
+          vecesValidadoConFoto: conteoPrevio + 1,
           selfieBase64: fotoBase64,
           selfieMime: fotoMime
         };
@@ -783,6 +830,11 @@
           mostrarAlerta(mensajeGuardado, data.error || 'Ocurrió un error al guardar.', 'error');
           return;
         }
+
+        const nuevoConteo = Number(data.vecesValidadoConFoto);
+        registroActual.vecesValidadoConFoto = Number.isFinite(nuevoConteo) && nuevoConteo > 0
+          ? nuevoConteo
+          : conteoPrevio + 1;
 
         if (actualizarDatos) {
           registroActual.yaActualizo = true;
@@ -795,7 +847,7 @@
 
         mostrarAlerta(
           mensajeGuardado,
-          '✓ ¡Registro guardado con éxito! Se ha desbloqueado abajo la Sección 3 para que subas las fotos de tus certificados.',
+          `✓ ¡Registro guardado con éxito! Total de validaciones con foto para esta cédula: ${registroActual.vecesValidadoConFoto}.`,
           'success'
         );
 
