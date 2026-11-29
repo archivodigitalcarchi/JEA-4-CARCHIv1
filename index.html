@@ -72,8 +72,6 @@
           <span id="badgeEstado" class="badge badge-pending">Pendiente</span>
         </div>
 
-        <div id="alertaRepeticion" class="alert alert-info hidden"></div>
-
         <div id="bannerFechaConvocatoria" class="fecha-banner hidden">
           <span class="fecha-icon">📅</span>
           <div>
@@ -116,8 +114,12 @@
             <strong id="lblEstudiaActual">—</strong>
           </div>
           <div class="dato-box">
-            <span class="dato-label">Validaciones con Foto</span>
-            <strong id="lblValidacionesFoto">0</strong>
+            <span class="dato-label">Fotos Guardadas</span>
+            <strong id="lblFotosGuardadas">0</strong>
+          </div>
+          <div class="dato-box">
+            <span class="dato-label">Certificados Subidos</span>
+            <strong id="lblCertificadosSubidos">0</strong>
           </div>
         </div>
 
@@ -393,7 +395,6 @@
 
     const lblNombre = document.getElementById('lblNombre');
     const badgeEstado = document.getElementById('badgeEstado');
-    const alertaRepeticion = document.getElementById('alertaRepeticion');
     const bannerFechaConvocatoria = document.getElementById('bannerFechaConvocatoria');
     const lblFechaConvocatoria = document.getElementById('lblFechaConvocatoria');
     const lblCedula = document.getElementById('lblCedula');
@@ -404,7 +405,8 @@
     const lblGrupoApoyo = document.getElementById('lblGrupoApoyo');
     const lblSubtutorActual = document.getElementById('lblSubtutorActual');
     const lblEstudiaActual = document.getElementById('lblEstudiaActual');
-    const lblValidacionesFoto = document.getElementById('lblValidacionesFoto');
+    const lblFotosGuardadas = document.getElementById('lblFotosGuardadas');
+    const lblCertificadosSubidos = document.getElementById('lblCertificadosSubidos');
 
     const btnToggleAdmin = document.getElementById('btnToggleAdmin');
     const boxAdminReasignar = document.getElementById('boxAdminReasignar');
@@ -466,9 +468,10 @@
       }
     }
 
-    function obtenerConteoValidaciones(reg) {
+    function obtenerConteoFotos(reg) {
       if (!reg) return 0;
       const num = Number(
+        reg.fotosGuardadas ??
         reg.vecesValidadoConFoto ??
         reg.validacionesConFoto ??
         reg.totalValidaciones ??
@@ -477,19 +480,22 @@
       return Number.isFinite(num) && num > 0 ? num : 0;
     }
 
-    function actualizarIndicadorValidaciones(reg) {
-      const conteo = obtenerConteoValidaciones(reg);
-      lblValidacionesFoto.textContent = conteo === 1 ? '1 vez' : `${conteo} veces`;
+    function obtenerConteoCertificados(reg) {
+      if (!reg) return 0;
+      const num = Number(
+        reg.certificadosSubidos ??
+        reg.totalCertificados ??
+        reg.cantidadCertificados ??
+        0
+      );
+      return Number.isFinite(num) && num > 0 ? num : 0;
+    }
 
-      if (conteo > 0) {
-        mostrarAlerta(
-          alertaRepeticion,
-          `⚠️ Control anti-repetición: Esta cédula ya ingresó y validó con fotografía ${conteo === 1 ? '1 vez' : conteo + ' veces'}. Revisa si ya fue validada antes de subir otra foto.`,
-          'info'
-        );
-      } else {
-        ocultarAlerta(alertaRepeticion);
-      }
+    function actualizarContadores(reg) {
+      const fotos = obtenerConteoFotos(reg);
+      const certs = obtenerConteoCertificados(reg);
+      lblFotosGuardadas.textContent = String(fotos);
+      lblCertificadosSubidos.textContent = String(certs);
     }
 
     function toggleCampoDondeEstudia(valor) {
@@ -548,7 +554,8 @@
         }
 
         registroActual = data.registro;
-        registroActual.vecesValidadoConFoto = obtenerConteoValidaciones(registroActual);
+        registroActual.fotosGuardadas = obtenerConteoFotos(registroActual);
+        registroActual.certificadosSubidos = obtenerConteoCertificados(registroActual);
         renderizarFichaJoven(registroActual);
         seccionResultado.classList.remove('hidden');
       } catch (err) {
@@ -573,7 +580,7 @@
       lblGrupoApoyo.textContent = reg.grupoApoyo || '—';
       lblSubtutorActual.textContent = reg.subtutor || 'Sin asignar';
       lblEstudiaActual.textContent = reg.estudia || 'Por confirmar';
-      actualizarIndicadorValidaciones(reg);
+      actualizarContadores(reg);
 
       if (reg.fechaConvocatoria) {
         lblFechaConvocatoria.textContent = reg.fechaConvocatoria;
@@ -662,6 +669,8 @@
 
         if (data.registro) {
           registroActual = data.registro;
+          registroActual.fotosGuardadas = obtenerConteoFotos(registroActual);
+          registroActual.certificadosSubidos = obtenerConteoCertificados(registroActual);
           renderizarFichaJoven(registroActual);
         }
         inputPinAdmin.value = '';
@@ -763,16 +772,7 @@
         return;
       }
 
-      const conteoPrevio = obtenerConteoValidaciones(registroActual);
-      if (conteoPrevio > 0) {
-        const confirmarDuplicado = confirm(
-          `Esta cédula ya tiene ${conteoPrevio === 1 ? '1 validación con foto' : conteoPrevio + ' validaciones con foto'}. ¿Deseas guardar otra validación de todas formas?`
-        );
-        if (!confirmarDuplicado) {
-          return;
-        }
-      }
-
+      const fotosPrevias = obtenerConteoFotos(registroActual);
       const actualizarDatos = !registroActual.yaActualizo;
       if (actualizarDatos) {
         if (!selectEstudia.value) {
@@ -820,7 +820,8 @@
           subtutor: actualizarDatos ? selectSubtutor.value : registroActual.subtutor,
           cantonUbicado: selectCantonUbicado.value || registroActual.hojaOrigen,
           observacion: observacionFinal,
-          vecesValidadoConFoto: conteoPrevio + 1,
+          fotosGuardadas: fotosPrevias + 1,
+          vecesValidadoConFoto: fotosPrevias + 1,
           selfieBase64: fotoBase64,
           selfieMime: fotoMime
         };
@@ -831,10 +832,10 @@
           return;
         }
 
-        const nuevoConteo = Number(data.vecesValidadoConFoto);
-        registroActual.vecesValidadoConFoto = Number.isFinite(nuevoConteo) && nuevoConteo > 0
-          ? nuevoConteo
-          : conteoPrevio + 1;
+        const nuevoConteoFotos = Number(data.fotosGuardadas ?? data.vecesValidadoConFoto);
+        registroActual.fotosGuardadas = Number.isFinite(nuevoConteoFotos) && nuevoConteoFotos > 0
+          ? nuevoConteoFotos
+          : fotosPrevias + 1;
 
         if (actualizarDatos) {
           registroActual.yaActualizo = true;
@@ -847,7 +848,7 @@
 
         mostrarAlerta(
           mensajeGuardado,
-          `✓ ¡Registro guardado con éxito! Total de validaciones con foto para esta cédula: ${registroActual.vecesValidadoConFoto}.`,
+          `✓ ¡Registro guardado con éxito! Fotos guardadas: ${registroActual.fotosGuardadas}.`,
           'success'
         );
 
@@ -933,6 +934,8 @@
         return;
       }
 
+      const certsPrevios = obtenerConteoCertificados(registroActual);
+
       btnSubirCertificado.disabled = true;
       btnSubirCertificado.textContent = 'Subiendo foto de certificado...';
       ocultarAlerta(mensajeCertificado);
@@ -951,6 +954,7 @@
           subtutor: registroActual.subtutor,
           cantonUbicado: registroActual.hojaOrigen,
           observacion: `CERTIFICADO [${plataforma}] (${semana}): ${curso}`,
+          certificadosSubidos: certsPrevios + 1,
           selfieBase64: certBase64,
           selfieMime: certMime
         };
@@ -961,9 +965,15 @@
           return;
         }
 
+        const nuevoConteoCerts = Number(data.certificadosSubidos ?? data.totalCertificados);
+        registroActual.certificadosSubidos = Number.isFinite(nuevoConteoCerts) && nuevoConteoCerts > 0
+          ? nuevoConteoCerts
+          : certsPrevios + 1;
+        actualizarContadores(registroActual);
+
         mostrarAlerta(
           mensajeCertificado,
-          `✓ ¡Certificado "${curso}" (${plataforma} · ${semana}) guardado como imagen ligera! Ya puedes subir tu siguiente certificado.`,
+          `✓ ¡Certificado "${curso}" (${plataforma} · ${semana}) guardado! Total de certificados subidos: ${registroActual.certificadosSubidos}.`,
           'success'
         );
         inputNombreCurso.value = '';
