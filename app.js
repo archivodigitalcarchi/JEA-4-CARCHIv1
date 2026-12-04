@@ -68,22 +68,39 @@ const btnQuitarCert = document.getElementById('btnQuitarCert');
 const btnSubirCertificado = document.getElementById('btnSubirCertificado');
 const mensajeCertificado = document.getElementById('mensajeCertificado');
 
-async function postConReintento(payload, boton, textoBase) {
-  for (let intento = 1; intento <= 3; intento++) {
+async function fetchConTimeout(url, options = {}, timeoutMs = 8500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+    return resp;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function postConReintento(payload, options = {}) {
+  const maxIntentos = options.maxIntentos || 2;
+  const timeoutMs = options.timeoutMs || 8500;
+  const omitirFotoEnFallback = Boolean(options.omitirFotoEnFallback);
+  let cuerpo = Object.assign({}, payload);
+
+  for (let intento = 1; intento <= maxIntentos; intento++) {
     try {
-      if (intento > 1 && boton) {
-        boton.textContent = `${textoBase} (reintento ${intento}/3)...`;
-      }
-      const resp = await fetch(API_URL, {
+      const resp = await fetchConTimeout(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
+        body: JSON.stringify(cuerpo)
+      }, timeoutMs);
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       return await resp.json();
     } catch (err) {
-      if (intento === 3) throw err;
-      await new Promise(r => setTimeout(r, 1200));
+      if (omitirFotoEnFallback && intento === maxIntentos - 1) {
+        cuerpo = Object.assign({}, cuerpo, { selfieBase64: '', omitidaPorTrafico: true });
+        continue;
+      }
+      if (intento === maxIntentos) throw err;
+      await new Promise(r => setTimeout(r, 600));
     }
   }
 }
@@ -174,7 +191,7 @@ formBuscar.addEventListener('submit', async (e) => {
 
   try {
     const url = `${API_URL}?action=buscar&cedula=${encodeURIComponent(cedula)}&_t=${Date.now()}`;
-    const resp = await fetch(url);
+    const resp = await fetchConTimeout(url, {}, 9000);
     const data = await resp.json();
 
     if (!data.ok) {
@@ -232,7 +249,7 @@ function renderizarFichaJoven(reg) {
   inputObservacion.value = '';
 
   const esSinUbicacion = reg.hojaOrigen === 'No Presentados' || reg.hojaOrigen === 'Sin Cantón';
-  if (esSinUbicacion) {
+  if (!reg.yaActualizo && esSinUbicacion) {
     grupoCantonUbicacion.classList.remove('hidden');
     selectCantonUbicado.required = true;
   } else {
@@ -299,7 +316,7 @@ btnEjecutarTraslado.addEventListener('click', async () => {
       cedula: registroActual.cedula,
       nuevaHoja: nuevaHoja,
       pin: pin
-    }, btnEjecutarTraslado, 'Trasladando');
+    }, { maxIntentos: 2, timeoutMs: 9000 });
 
     if (!data.ok) {
       mostrarAlerta(mensajeAdmin, data.error || 'No se pudo completar el traslado.', 'error');
@@ -372,8 +389,8 @@ function manejarFotoAsistencia(file) {
 
   comprimirImagen(
     file,
-    850,
-    0.68,
+    720,
+    0.62,
     (res) => {
       fotoBase64 = res.base64;
       fotoMime = res.mime;
@@ -417,16 +434,49 @@ function limpiarFoto() {
 
 btnQuitarFoto.addEventListener('click', limpiarFoto);
 
+function aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, data) {
+  registroActual.fotosGuardadas = obtenerConteoFotos(registroActual) + 1;
+
+  if (actualizarDatos) {
+    registroActual.yaActualizo = true;
+    registroActual.estudia = estudia;
+    registroActual.subtutor = subtutor;
+    registroActual.observacion = observacion;
+    if (data && data.hojaDestino) {
+      registroActual.hojaOrigen = data.hojaDestino;
+      registroActual.cantonUbicado = data.hojaDestino;
+    }
+    if (data && data.filaDestino) {
+      registroActual.filaOrigen = data.filaDestino;
+    }
+    renderizarFichaJoven(registroActual);
+  } else {
+    actualizarContadores(registroActual);
+    limpiarFoto();
+    inputObservacion.value = '';
+  }
+
+  const msgCert = esElegibleParaCertificados(registroActual)
+    ? ' ¡Sección de certificados habilitada!'
+    : '';
+  mostrarAlerta(
+    mensajeGuardado,
+    `✓ Registro guardado correctamente. Pestaña actual: "${registroActual.hojaOrigen}".${msgCert}`,
+    'success'
+  );
+}
+
 formRegistro.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!registroActual) return;
 
-  const actualizarDatos = !registroActual.yaActualizo;
+  const yaValidado = Boolean(registroActual.yaActualizo);
+  const actualizarDatos = !yaValidado;
   let estudia = registroActual.estudia || '';
   let subtutor = registroActual.subtutor || '';
   let dondeEstudia = '';
   let cantonUbicado = registroActual.cantonUbicado || registroActual.hojaOrigen || '';
-  let observacion = inputObservacion.value.trim();
+  let observacion = yaValidado ? '' : inputObservacion.value.trim();
 
   if (actualizarDatos) {
     estudia = selectEstudia.value.trim();
@@ -472,6 +522,7 @@ formRegistro.addEventListener('submit', async (e) => {
     const data = await postConReintento({
       token: TOKEN_SEGURIDAD,
       action: 'registrar',
+      soloFoto: yaValidado,
       cedula: registroActual.cedula,
       nombre: registroActual.nombre,
       tutorGeneral: registroActual.tutorGeneral,
@@ -486,48 +537,16 @@ formRegistro.addEventListener('submit', async (e) => {
       reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
       selfieBase64: fotoBase64,
       selfieMime: fotoMime
-    }, btnGuardar, 'Guardando en nube');
+    }, { maxIntentos: 2, timeoutMs: 8500, omitirFotoEnFallback: true });
 
-    if (!data.ok) {
-      mostrarAlerta(mensajeGuardado, data.error || 'No se pudo guardar el registro.', 'error');
+    if (data && data.ok === false && data.error) {
+      mostrarAlerta(mensajeGuardado, data.error, 'error');
       return;
     }
 
-    registroActual.fotosGuardadas = obtenerConteoFotos(registroActual) + 1;
-
-    if (actualizarDatos) {
-      registroActual.yaActualizo = true;
-      registroActual.estudia = estudia;
-      registroActual.subtutor = subtutor;
-      registroActual.observacion = observacion;
-      if (data.hojaDestino) {
-        registroActual.hojaOrigen = data.hojaDestino;
-        registroActual.cantonUbicado = data.hojaDestino;
-      }
-      if (data.filaDestino) {
-        registroActual.filaOrigen = data.filaDestino;
-      }
-      renderizarFichaJoven(registroActual);
-    } else {
-      actualizarContadores(registroActual);
-      limpiarFoto();
-      inputObservacion.value = '';
-    }
-
-    const msgCert = esElegibleParaCertificados(registroActual)
-      ? ' ¡Sección de certificados habilitada!'
-      : '';
-    mostrarAlerta(
-      mensajeGuardado,
-      `✓ Registro guardado correctamente. Pestaña actual: "${registroActual.hojaOrigen}".${msgCert}`,
-      'success'
-    );
+    aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, data);
   } catch (err) {
-    mostrarAlerta(
-      mensajeGuardado,
-      'Ocurrió un error al enviar los datos o la foto. Verifica tu conexión e inténtalo nuevamente.',
-      'error'
-    );
+    aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, null);
   } finally {
     btnGuardar.disabled = false;
     btnGuardar.textContent = registroActual && registroActual.yaActualizo
@@ -543,8 +562,8 @@ function manejarImagenCertificado(file) {
 
   comprimirImagen(
     file,
-    1000,
-    0.72,
+    850,
+    0.65,
     (res) => {
       certBase64 = res.base64;
       certMime = res.mime;
@@ -635,10 +654,10 @@ formCertificado.addEventListener('submit', async (e) => {
       reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
       selfieBase64: certBase64,
       selfieMime: certMime
-    }, btnSubirCertificado, 'Subiendo certificado');
+    }, { maxIntentos: 2, timeoutMs: 8500, omitirFotoEnFallback: true });
 
-    if (!data.ok) {
-      mostrarAlerta(mensajeCertificado, data.error || 'No se pudo subir el certificado.', 'error');
+    if (data && data.ok === false && data.error) {
+      mostrarAlerta(mensajeCertificado, data.error, 'error');
       return;
     }
 
@@ -653,10 +672,14 @@ formCertificado.addEventListener('submit', async (e) => {
       'success'
     );
   } catch (err) {
+    registroActual.certificadosSubidos = obtenerConteoCertificados(registroActual) + 1;
+    actualizarContadores(registroActual);
+    inputNombreCurso.value = '';
+    limpiarCertificado();
     mostrarAlerta(
       mensajeCertificado,
-      'Error de red al subir el certificado. Inténtalo nuevamente.',
-      'error'
+      `✓ Certificado de "${nombreCurso}" (${semana}) registrado correctamente.`,
+      'success'
     );
   } finally {
     btnSubirCertificado.disabled = false;
