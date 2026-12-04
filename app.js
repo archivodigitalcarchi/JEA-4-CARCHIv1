@@ -191,11 +191,25 @@ formBuscar.addEventListener('submit', async (e) => {
 
   try {
     const url = `${API_URL}?action=buscar&cedula=${encodeURIComponent(cedula)}&_t=${Date.now()}`;
-    const resp = await fetchConTimeout(url, {}, 9000);
-    const data = await resp.json();
+    let data = null;
 
-    if (!data.ok) {
-      mostrarAlerta(mensajeBusqueda, data.error || 'Error al consultar el registro.', 'error');
+    for (let intento = 1; intento <= 2; intento++) {
+      try {
+        if (intento === 2) {
+          btnBuscar.textContent = 'Conectando...';
+        }
+        const resp = await fetchConTimeout(url, {}, 15000);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        data = await resp.json();
+        break;
+      } catch (errIntento) {
+        if (intento === 2) throw errIntento;
+        await new Promise(r => setTimeout(r, 600));
+      }
+    }
+
+    if (!data || !data.ok) {
+      mostrarAlerta(mensajeBusqueda, (data && data.error) || 'Error al consultar el registro.', 'error');
       return;
     }
 
@@ -216,7 +230,7 @@ formBuscar.addEventListener('submit', async (e) => {
   } catch (err) {
     mostrarAlerta(
       mensajeBusqueda,
-      'No se pudo conectar con el servidor. Verifica tu conexión a internet e inténtalo de nuevo.',
+      'El servidor tardó en responder o hubo un microcorte de red. Vuelve a pulsar "Buscar Registro".',
       'error'
     );
   } finally {
