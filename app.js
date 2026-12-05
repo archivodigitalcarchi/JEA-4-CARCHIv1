@@ -359,49 +359,160 @@ btnEjecutarTraslado.addEventListener('click', async () => {
   }
 });
 
-function comprimirImagen(file, maxWidth, calidad, callbackOk, callbackError) {
+function canvasEsNegroOSinDatos(canvas) {
+  try {
+    const ctx = canvas.getContext('2d');
+    if (!ctx || canvas.width < 2 || canvas.height < 2) return true;
+    const stepX = Math.max(1, Math.floor(canvas.width / 12));
+    const stepY = Math.max(1, Math.floor(canvas.height / 12));
+    let noNegros = 0;
+    let muestras = 0;
+
+    for (let y = 0; y < canvas.height; y += stepY) {
+      for (let x = 0; x < canvas.width; x += stepX) {
+        const px = ctx.getImageData(x, y, 1, 1).data;
+        muestras++;
+        if (px[0] > 8 || px[1] > 8 || px[2] > 8) {
+          noNegros++;
+          if (noNegros >= 3) return false;
+        }
+      }
+    }
+    return muestras > 0 && noNegros === 0;
+  } catch (e) {
+    return false;
+  }
+}
+
+function dibujarEnCanvas(drawable, origWidth, origHeight, maxWidth, calidad) {
+  let width = origWidth;
+  let height = origHeight;
+
+  if (width > maxWidth) {
+    height = Math.max(1, Math.round((height * maxWidth) / width));
+    width = maxWidth;
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) throw new Error('No se pudo inicializar el contexto gráfico.');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(drawable, 0, 0, width, height);
+
+  if (canvasEsNegroOSinDatos(canvas)) {
+    throw new Error('El renderizado en el teléfono resultó en negro.');
+  }
+
+  const dataUrl = canvas.toDataURL('image/jpeg', calidad);
+  const base64 = (dataUrl.split(',')[1] || '').trim();
+  if (!base64 || base64.length < 100) {
+    throw new Error('No se generó contenido válido de imagen.');
+  }
+
+  canvas.width = 1;
+  canvas.height = 1;
+
+  const pesoKb = Math.round((base64.length * 3) / 4 / 1024);
+  return { dataUrl, base64, mime: 'image/jpeg', pesoKb };
+}
+
+async function comprimirImagen(file, maxWidth, calidad, callbackOk, callbackError) {
   if (!file) return;
-  if (!file.type.startsWith('image/')) {
+  if (!file.type || !file.type.startsWith('image/')) {
     callbackError('Formato no permitido. Selecciona únicamente una fotografía o captura de pantalla (JPG/PNG), no PDF.');
     return;
   }
 
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      let width = img.width;
-      let height = img.height;
-
-      if (width > maxWidth) {
-        height = Math.round((height * maxWidth) / width);
-        width = maxWidth;
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmapEscalado = await createImageBitmap(file, {
+        resizeWidth: maxWidth,
+        resizeQuality: 'medium'
+      });
+      try {
+        const res = dibujarEnCanvas(bitmapEscalado, bitmapEscalado.width, bitmapEscalado.height, maxWidth, calidad);
+        bitmapEscalado.close();
+        callbackOk(res);
+        return;
+      } catch (eDibujo) {
+        if (typeof bitmapEscalado.close === 'function') bitmapEscalado.close();
       }
+    } catch (eBitmapResize) {
+      try {
+        const bitmapNormal = await createImageBitmap(file);
+        try {
+          const res = dibujarEnCanvas(bitmapNormal, bitmapNormal.width, bitmapNormal.height, maxWidth, calidad);
+          bitmapNormal.close();
+          callbackOk(res);
+          return;
+        } catch (eDibujo2) {
+          if (typeof bitmapNormal.close === 'function') bitmapNormal.close();
+        }
+      } catch (eBitmap2) {
+        // Continúa al respaldo con FileReader + Image
+      }
+    }
+  }
 
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, width, height);
+  try {
+    const dataUrlOriginal = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => resolve(ev.target.result);
+      reader.onerror = () => reject(new Error('No se pudo leer el archivo de imagen.'));
+      reader.readAsDataURL(file);
+    });
 
-      const dataUrl = canvas.toDataURL('image/jpeg', calidad);
-      const base64 = dataUrl.split(',')[1];
-      const pesoKb = Math.round((base64.length * 3) / 4 / 1024);
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('No se pudo decodificar la imagen.'));
+      el.src = dataUrlOriginal;
+    });
 
-      callbackOk({ dataUrl, base64, mime: 'image/jpeg', pesoKb });
-    };
-    img.onerror = () => callbackError('No se pudo procesar la imagen. Intenta con una captura de pantalla.');
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
+    if (img.width > 0 && img.height > 0) {
+      const res = dibujarEnCanvas(img, img.width, img.height, maxWidth, calidad);
+      callbackOk(res);
+      return;
+    }
+  } catch (eFallback) {
+    if (file.size > 0 && file.size <= 2.5 * 1024 * 1024 && (file.type === 'image/jpeg' || file.type === 'image/png')) {
+      try {
+        const dataUrlDirecto = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => resolve(ev.target.result);
+          reader.onerror = () => reject(new Error('Error leyendo archivo.'));
+          reader.readAsDataURL(file);
+        });
+        const base64Directo = (String(dataUrlDirecto).split(',')[1] || '').trim();
+        if (base64Directo.length > 100) {
+          callbackOk({
+            dataUrl: dataUrlDirecto,
+            base64: base64Directo,
+            mime: file.type,
+            pesoKb: Math.round(file.size / 1024)
+          });
+          return;
+        }
+      } catch (eDirecto) {
+        // Pasa al mensaje de error final
+      }
+    }
+  }
+
+  callbackError('El teléfono no pudo procesar la imagen (posible falta de memoria). Cierra otras pestañas o toma/elige otra foto.');
 }
 
-function manejarFotoAsistencia(file) {
+async function manejarFotoAsistencia(file) {
   if (!file) return;
   btnGuardar.disabled = true;
   btnGuardar.textContent = 'Optimizando foto...';
 
-  comprimirImagen(
+  await comprimirImagen(
     file,
     720,
     0.62,
@@ -427,13 +538,13 @@ function manejarFotoAsistencia(file) {
   );
 }
 
-inputFotoCamara.addEventListener('change', (e) => {
-  if (e.target.files && e.target.files[0]) manejarFotoAsistencia(e.target.files[0]);
+inputFotoCamara.addEventListener('change', async (e) => {
+  if (e.target.files && e.target.files[0]) await manejarFotoAsistencia(e.target.files[0]);
   e.target.value = '';
 });
 
-inputFotoGaleria.addEventListener('change', (e) => {
-  if (e.target.files && e.target.files[0]) manejarFotoAsistencia(e.target.files[0]);
+inputFotoGaleria.addEventListener('change', async (e) => {
+  if (e.target.files && e.target.files[0]) await manejarFotoAsistencia(e.target.files[0]);
   e.target.value = '';
 });
 
@@ -569,12 +680,12 @@ formRegistro.addEventListener('submit', async (e) => {
   }
 });
 
-function manejarImagenCertificado(file) {
+async function manejarImagenCertificado(file) {
   if (!file) return;
   btnSubirCertificado.disabled = true;
   btnSubirCertificado.textContent = 'Optimizando imagen...';
 
-  comprimirImagen(
+  await comprimirImagen(
     file,
     850,
     0.65,
@@ -597,13 +708,13 @@ function manejarImagenCertificado(file) {
   );
 }
 
-inputCertCamara.addEventListener('change', (e) => {
-  if (e.target.files && e.target.files[0]) manejarImagenCertificado(e.target.files[0]);
+inputCertCamara.addEventListener('change', async (e) => {
+  if (e.target.files && e.target.files[0]) await manejarImagenCertificado(e.target.files[0]);
   e.target.value = '';
 });
 
-inputArchivoCertificado.addEventListener('change', (e) => {
-  if (e.target.files && e.target.files[0]) manejarImagenCertificado(e.target.files[0]);
+inputArchivoCertificado.addEventListener('change', async (e) => {
+  if (e.target.files && e.target.files[0]) await manejarImagenCertificado(e.target.files[0]);
   e.target.value = '';
 });
 
