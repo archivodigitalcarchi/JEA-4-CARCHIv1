@@ -18,27 +18,20 @@
     <div class="topbar-inner">
       <div class="brand-wrap">
         <div class="logo-box">
-          <img src="IMG_2891.jpeg" alt="MiT Jóvenes en Acción 4 Edición" class="brand-logo" />
-        </div>
+          <img src="IMG_2891.jpeg" alt="MiT Jóvenes en Acción 4 Edición" class="brand-logo" /></div>
         <div class="brand">
           <span class="badge-program">JÓVENES EN ACCIÓN 4 · CARCHI</span>
-          <h1>Registro de Asistencia, Reasignación y Evidencia</h1>
-        </div>
-      </div>
+          <h1>Registro de Asistencia, Reasignación y Evidencia</h1></div></div>
       <div class="status-pill" id="apiStatusPill">
         <span class="dot"></span>
-        <span>Sistema V12 en línea · Corte al 12</span>
-      </div>
-    </div>
-  </header>
+        <span>Sistema V12 en línea</span></div></div></header>
 
   <main class="container">
     <!-- PASO 1: BUSCADOR POR CÉDULA -->
     <section class="card search-card">
       <div class="card-header">
-        <h2>1. Consulta por Número de Cédula <span class="badge badge-info">Corte al 12</span></h2>
-        <p>Ingresa los 10 dígitos de tu cédula para verificar tu convocatoria, fecha, turno y tutor (corte al 12).</p>
-      </div>
+        <h2>1. Consulta por Número de Cédula</h2>
+        <p>Ingresa los 10 dígitos de tu cédula para verificar tu convocatoria, fecha, turno y tutor.</p></div>
 
       <form id="formBuscar" class="search-form" autocomplete="off">
         <div class="input-group">
@@ -51,14 +44,10 @@
             required
           />
           <button type="submit" id="btnBuscar" class="btn btn-primary">
-            Buscar Registro
-          </button>
-        </div>
-        <small class="hint">Solo números (10 dígitos). Si empieza con 0, inclúyelo · Consulta rápida · Corte al 12.</small>
-      </form>
+            Buscar Registro</button></div>
+        <small class="hint">Solo números (10 dígitos). Si empieza con 0, inclúyelo · Consulta rápida.</small></form>
 
-      <div id="mensajeBusqueda" class="alert hidden"></div>
-    </section>
+      <div id="mensajeBusqueda" class="alert hidden"></div></section>
 
     <!-- PASO 2: FICHA DEL JOVEN Y FORMULARIO -->
     <section id="seccionResultado" class="hidden">
@@ -66,77 +55,55 @@
       <article class="card info-card">
         <div class="card-header row-between">
           <div>
-            <span class="eyebrow">REGISTRO ENCONTRADO · CORTE AL 12</span>
-            <h2 id="lblNombre">—</h2>
-          </div>
-          <span id="badgeEstado" class="badge badge-pending">Pendiente</span>
-        </div>
+            <span class="eyebrow">REGISTRO ENCONTRADO</span>
+            <h2 id="lblNombre">—</h2></div>
+          <span id="badgeEstado" class="badge badge-pending">Pendiente</span></div>
 
-        <div id="bannerFechaConvocatoria" class="fecha-banner hidden">
-          <span class="fecha-icon">📅</span>
-          <div>
-            <small>CONVOCATORIA / FECHA ASIGNADA (CORTE AL 12)</small>
-            <strong id="lblFechaConvocatoria">—</strong>
-          </div>
-        </div>
 
         <div class="grid-datos">
           <div class="dato-box">
             <span class="dato-label">Cédula</span>
-            <strong id="lblCedula">—</strong>
-          </div>
+            <strong id="lblCedula">—</strong></div>
           <div class="dato-box">
             <span class="dato-label">Cantón Domicilio</span>
-            <strong id="lblCanton">—</strong>
-          </div>
+            <strong id="lblCanton">—</strong></div>
           <div class="dato-box">
             <span class="dato-label">Pestaña / Grupo Actual</span>
-            <strong id="lblHojaActual">—</strong>
-          </div>
+            <strong id="lblHojaActual">—</strong></div>
           <div class="dato-box">
             <span class="dato-label">Tutor General</span>
-            <strong id="lblTutor">—</strong>
-          </div>
+            <strong id="lblTutor">—</strong></div>
           <div class="dato-box">
             <span class="dato-label">Turno / Horario</span>
-            <strong id="lblHorario">—</strong>
-          </div>
+            <strong id="lblHorario">—</strong></div>
           <div class="dato-box">
             <span class="dato-label">Grupo de Apoyo / Dependencia</span>
-            <strong id="lblGrupoApoyo">—</strong>
-          </div>
+            <strong id="lblGrupoApoyo">—</strong></div>
           <div class="dato-box">
             <span class="dato-label">Subtutor / Reasignación</span>
-            <strong id="lblSubtutorActual">—</strong>
-          </div>
+            <strong id="lblSubtutorActual">—</strong></div>
           <div class="dato-box">
             <span class="dato-label">¿Estudia actualmente?</span>
-            <strong id="lblEstudiaActual">—</strong>
-          </div>
+            <strong id="lblEstudiaActual">—</strong></div>
           <div class="dato-box">
-            <span class="dato-label">Fotos Guardadas (Corte al 12)</span>
-            <strong id="lblFotosGuardadas">0</strong>
-          </div>
+            <span class="dato-label">Fotos Guardadas</span>
+            <strong id="lblFotosGuardadas">0</strong></div>
           <div class="dato-box" id="boxFotosRealizadasCorte12">
             <span class="dato-label">Fotos Realizadas · Corte al 12 (Base Maestra)</span>
             <strong id="lblFotosRealizadasCorte12">—</strong>
           </div>
           <div class="dato-box">
             <span class="dato-label">Certificados Subidos</span>
-            <strong id="lblCertificadosSubidos">0</strong>
-          </div>
-        </div>
+            <strong id="lblCertificadosSubidos">0</strong></div></div>
 
         <!-- PANEL ADMINISTRATIVO DE TRASLADO CON PIN 2026 -->
         <div class="admin-panel">
           <button type="button" id="btnToggleAdmin" class="btn-link">
-            🔒 Opciones de Tutor: Trasladar joven a otra hoja / grupo
-          </button>
+            🔒 Opciones de Tutor: Trasladar joven a otra hoja / grupo</button>
 
           <div id="boxAdminReasignar" class="admin-box hidden">
             <p class="admin-note">
-              Traslada físicamente este registro hacia otra pestaña o grupo de la Base Maestra (conservando su cantón de domicilio y actualizando el Buscador).
-            </p>
+              Traslada físicamente este registro hacia otra pestaña o grupo de la Base Maestra (conservando su cantón de domicilio y actualizando el Buscador).</p>
             <div class="admin-grid">
               <div>
                 <label for="selectNuevaHoja">Pestaña / Grupo Destino</label>
@@ -163,32 +130,21 @@
                   <option value="Bolívar">Bolívar</option>
                   <option value="San Pedro de Huaca">San Pedro de Huaca</option>
                   <option value="No Presentados">No Presentados</option>
-                  <option value="Sin Cantón">Sin Cantón</option>
-                </select>
-              </div>
+                  <option value="Sin Cantón">Sin Cantón</option></select></div>
               <div>
                 <label for="inputPinAdmin">PIN de Tutor</label>
-                <input type="password" id="inputPinAdmin" maxlength="8" placeholder="PIN" />
-              </div>
+                <input type="password" id="inputPinAdmin" maxlength="8" placeholder="PIN" /></div>
               <div class="admin-btn-wrap">
                 <button type="button" id="btnEjecutarTraslado" class="btn btn-warning">
-                  Ejecutar Traslado
-                </button>
-              </div>
-            </div>
-            <div id="mensajeAdmin" class="alert hidden"></div>
-          </div>
-        </div>
-      </article>
+                  Ejecutar Traslado</button></div></div>
+            <div id="mensajeAdmin" class="alert hidden"></div></div></div></article>
 
       <!-- TARJETA 2: CONFIRMACIÓN DE DATOS Y EVIDENCIA FOTOGRÁFICA -->
       <article class="card form-card">
         <div class="card-header">
-          <h2>2. Confirmación de Datos y Evidencia Fotográfica · Corte al 12</h2>
+          <h2>2. Confirmación de Datos y Evidencia Fotográfica</h2>
           <p id="subtituloFormulario">
-            Completa tus datos de seguimiento y sube tu fotografía de asistencia.
-          </p>
-        </div>
+            Completa tus datos de seguimiento y sube tu fotografía de asistencia.</p></div>
 
         <form id="formRegistro">
           <div id="bloqueActualizacionDatos">
@@ -198,9 +154,7 @@
                 <select id="selectEstudia" required onchange="toggleCampoDondeEstudia(this.value)">
                   <option value="">-- Selecciona una opción --</option>
                   <option value="Sí">Sí</option>
-                  <option value="No">No</option>
-                </select>
-              </div>
+                  <option value="No">No</option></select></div>
 
               <div class="form-group">
                 <label for="selectSubtutor">Subtutor / Reasignación *</label>
@@ -213,9 +167,7 @@
                   <option value="Gestión documental Patricio E">Gestión documental Patricio E</option>
                   <option value="Apoyo administrativo">Apoyo administrativo</option>
                   <option value="Apoyo comunitario">Apoyo comunitario</option>
-                  <option value="Grupo Prioritario">Grupo Prioritario</option>
-                </select>
-              </div>
+                  <option value="Grupo Prioritario">Grupo Prioritario</option></select></div>
 
               <div class="form-group full-width hidden" id="grupoDondeEstudia" style="display: none;">
                 <label for="inputDondeEstudia">¿Dónde estudia? (Institución / Universidad / Colegio) *</label>
@@ -224,8 +176,7 @@
                   id="inputDondeEstudia"
                   maxlength="120"
                   placeholder="Escribe el nombre de tu Universidad, Instituto o Colegio..."
-                />
-              </div>
+                /></div>
 
               <div class="form-group hidden" id="grupoCantonUbicacion">
                 <label for="selectCantonUbicado">Cantón donde realiza actividades *</label>
@@ -236,9 +187,7 @@
                   <option value="Espejo">Espejo</option>
                   <option value="Mira">Mira</option>
                   <option value="Bolívar">Bolívar</option>
-                  <option value="San Pedro de Huaca">San Pedro de Huaca</option>
-                </select>
-              </div>
+                  <option value="San Pedro de Huaca">San Pedro de Huaca</option></select></div>
 
               <div class="form-group full-width">
                 <label for="inputObservacion">Observación o novedad (opcional)</label>
@@ -247,78 +196,57 @@
                   id="inputObservacion"
                   maxlength="140"
                   placeholder="Ej: Asiste puntual / Cambio de horario autorizado"
-                />
-              </div>
-            </div>
-          </div>
+                /></div></div></div>
 
           <div class="foto-section">
             <label class="foto-label">Fotografía de Evidencia / Asistencia *</label>
             <p class="foto-hint">
-              Puedes tomar una foto con la cámara o seleccionar una imagen. Se guardará automáticamente con tu número de cédula, o puedes marcar <strong>Día trabajado</strong> sin foto.
-            </p>
+              Puedes tomar una foto con la cámara o seleccionar una imagen. Se guardará automáticamente con tu número de cédula, o puedes marcar <strong>Día trabajado</strong> sin foto.</p>
 
             <div class="foto-actions">
               <label for="inputFotoCamara" class="btn btn-secondary">📷 Tomar Foto</label>
               <input type="file" id="inputFotoCamara" accept="image/*" capture="user" class="hidden-file" />
 
               <label for="inputFotoGaleria" class="btn btn-outline">🖼️ Subir desde Galería</label>
-              <input type="file" id="inputFotoGaleria" accept="image/*" class="hidden-file" />
-            </div>
+              <input type="file" id="inputFotoGaleria" accept="image/*" class="hidden-file" /></div>
 
             <div id="previewContainer" class="preview-box hidden">
               <img id="imgPreview" alt="Vista previa de evidencia" />
-              <button type="button" id="btnQuitarFoto" class="btn-remove-foto">✕ Quitar imagen</button>
-            </div>
-          </div>
+              <button type="button" id="btnQuitarFoto" class="btn-remove-foto">✕ Quitar imagen</button></div></div>
 
           <div class="submit-bar">
             <button type="submit" id="btnGuardar" class="btn btn-success btn-lg">
-              Guardar Registro y Subir Evidencia
-            </button>
+              Guardar Registro y Subir Evidencia</button>
             <button type="button" id="btnDiaTrabajado" class="btn btn-outline btn-lg">
-              🗓️ Día trabajado (sin foto)
-            </button>
-          </div>
-        </form>
+              🗓️ Día trabajado (sin foto)</button></div></form>
 
-        <div id="mensajeGuardado" class="alert hidden"></div>
-      </article>
+        <div id="mensajeGuardado" class="alert hidden"></div></article>
 
       <!-- TARJETA 3: ACTIVIDAD ADICIONAL — CAPACITACIÓN Y ENTREGA DE CERTIFICADOS -->
       <article id="seccionCertificados" class="card cert-card hidden">
         <div class="card-header row-between">
           <div>
             <span class="eyebrow-cert">🔓 SECCIÓN DESBLOQUEADA · GRUPO PRIORITARIO / REASIGNADO</span>
-            <h2>3. Capacitación Virtual y Entrega de Certificados</h2>
-          </div>
-          <span class="badge badge-info">Mínimo 2 / semana</span>
-        </div>
+            <h2>3. Capacitación Virtual y Entrega de Certificados</h2></div>
+          <span class="badge badge-info">Mínimo 2 / semana</span></div>
 
         <div class="cert-info-box">
           <p class="cert-desc">
             Esta sección aplica exclusivamente para beneficiarios de <strong>Grupo Prioritario</strong> o
-            <strong>reasignados mediante tutor</strong> en <strong>Jóvenes en Acción 4</strong>.
-          </p>
+            <strong>reasignados mediante tutor</strong> en <strong>Jóvenes en Acción 4</strong>.</p>
           <ul class="cert-rules">
             <li>📌 <strong>Escoge la plataforma oficial de tu preferencia</strong> entre las tres opciones habilitadas abajo.</li>
             <li>📌 Completa los cursos de tu interés y obtén tus certificados aprobados.</li>
-            <li>📌 Debes subir en este apartado <strong>al menos dos (2) certificados por semana</strong> mediante fotografía o captura nítida.</li>
-          </ul>
+            <li>📌 Debes subir en este apartado <strong>al menos dos (2) certificados por semana</strong> mediante fotografía o captura nítida.</li></ul>
 
           <p class="platform-choose-label">Elige una plataforma de capacitación para ingresar:</p>
           <div class="platform-grid">
             <a href="https://capacitateparaelempleo.org/cursos" target="_blank" rel="noopener noreferrer" class="btn btn-platform">
-              🎓 Capacítate para el Empleo ↗
-            </a>
+              🎓 Capacítate para el Empleo ↗</a>
             <a href="https://elearning.trabajo.gob.ec/" target="_blank" rel="noopener noreferrer" class="btn btn-platform btn-platform-alt">
-              💼 Ministerio del Trabajo (E-Learning) ↗
-            </a>
+              💼 Ministerio del Trabajo (E-Learning) ↗</a>
             <a href="https://cursos.seps.gob.ec/login/index.php" target="_blank" rel="noopener noreferrer" class="btn btn-platform btn-platform-seps">
-              🏛️ Cursos Virtuales SEPS ↗
-            </a>
-          </div>
-        </div>
+              🏛️ Cursos Virtuales SEPS ↗</a></div></div>
 
         <form id="formCertificado" class="cert-form">
           <div class="form-grid">
@@ -328,9 +256,7 @@
                 <option value="">-- Selecciona plataforma --</option>
                 <option value="Capacítate para el Empleo">Capacítate para el Empleo</option>
                 <option value="Ministerio del Trabajo (E-Learning)">Ministerio del Trabajo (E-Learning)</option>
-                <option value="Cursos Virtuales SEPS">Cursos Virtuales SEPS</option>
-              </select>
-            </div>
+                <option value="Cursos Virtuales SEPS">Cursos Virtuales SEPS</option></select></div>
 
             <div class="form-group">
               <label for="selectSemanaCert">Semana de Entrega *</label>
@@ -340,9 +266,7 @@
                 <option value="Semana 2">Semana 2</option>
                 <option value="Semana 3">Semana 3</option>
                 <option value="Semana 4">Semana 4</option>
-                <option value="Semana Adicional">Semana Adicional</option>
-              </select>
-            </div>
+                <option value="Semana Adicional">Semana Adicional</option></select></div>
 
             <div class="form-group full-width">
               <label for="inputNombreCurso">Nombre del Curso Aprobado *</label>
@@ -352,46 +276,33 @@
                 maxlength="120"
                 placeholder="Ej: Atención al Cliente / Emprendimiento / Finanzas Personales"
                 required
-              />
-            </div>
-          </div>
+              /></div></div>
 
           <div class="foto-section cert-upload-box">
             <label class="foto-label">Fotografía o Captura del Certificado (Solo Imagen JPG/PNG) *</label>
             <p class="foto-hint">
-              Para optimizar el almacenamiento, sube únicamente una <strong>foto o captura de pantalla legible</strong> de tu certificado (no PDF). Se optimizará automáticamente antes de guardarse.
-            </p>
+              Para optimizar el almacenamiento, sube únicamente una <strong>foto o captura de pantalla legible</strong> de tu certificado (no PDF). Se optimizará automáticamente antes de guardarse.</p>
 
             <div class="foto-actions">
               <label for="inputCertCamara" class="btn btn-secondary">📷 Tomar Foto al Certificado</label>
               <input type="file" id="inputCertCamara" accept="image/*" capture="environment" class="hidden-file" />
 
               <label for="inputArchivoCertificado" class="btn btn-outline">🖼️ Subir Captura / Imagen desde Galería</label>
-              <input type="file" id="inputArchivoCertificado" accept="image/*" class="hidden-file" />
-            </div>
+              <input type="file" id="inputArchivoCertificado" accept="image/*" class="hidden-file" /></div>
 
             <div id="previewCertContainer" class="preview-box hidden">
               <img id="imgCertPreview" alt="Vista previa del certificado" />
               <div class="cert-meta-row">
                 <span id="lblInfoPesoCert" class="cert-size-badge">Imagen optimizada</span>
-                <button type="button" id="btnQuitarCert" class="btn-remove-foto">✕ Quitar imagen</button>
-              </div>
-            </div>
-          </div>
+                <button type="button" id="btnQuitarCert" class="btn-remove-foto">✕ Quitar imagen</button></div></div></div>
 
           <button type="submit" id="btnSubirCertificado" class="btn btn-primary btn-lg">
-            📤 Subir Foto de Certificado
-          </button>
-        </form>
+            📤 Subir Foto de Certificado</button></form>
 
-        <div id="mensajeCertificado" class="alert hidden"></div>
-      </article>
-    </section>
-  </main>
+        <div id="mensajeCertificado" class="alert hidden"></div></article></section></main>
 
   <footer class="footer">
-    <p>Programa Jóvenes en Acción 4 · Provincia del Carchi · Versión V12 · Corte al 12</p>
-  </footer>
+    <p>Programa Jóvenes en Acción 4 · Provincia del Carchi · Versión V12</p></footer>
 
   <script>
     function toggleCampoDondeEstudia(valor) {
@@ -410,14 +321,13 @@
         input.required = false;
         input.value = '';
       }
-    }
-  </script>
+    }</script>
 
   <script>
     (function () {
       var API_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxqPXZgf_m5RBI8vZQTBmMjqP0comWW6mQDP1CqRpRnsj57aMO2WM-9v0-dv94rTYnJ8A/exec';
       var TOKEN = 'JEA4Carchi2026';
-      var CORTE = 'Corte al 12';
+      var CORTE = '';
 
       var formBuscar = document.getElementById('formBuscar');
       var inputCedula = document.getElementById('inputCedula');
@@ -653,10 +563,7 @@
         if (lblFotosGuardadas) lblFotosGuardadas.textContent = String(reg.fotosGuardadas);
         if (lblCertificadosSubidos) lblCertificadosSubidos.textContent = String(reg.certificadosSubidos);
 
-        if (lblFechaConvocatoria) {
-          lblFechaConvocatoria.textContent = reg.fechaConvocatoria ? (reg.fechaConvocatoria + ' · ' + CORTE) : CORTE;
-        }
-        if (bannerFechaConvocatoria) bannerFechaConvocatoria.classList.remove('hidden');
+
 
         limpiarFoto();
         limpiarCert();
@@ -680,7 +587,7 @@
 
         if (reg.yaActualizo) {
           if (badgeEstado) {
-            badgeEstado.textContent = 'Datos Confirmados · ' + CORTE;
+            badgeEstado.textContent = 'Datos Confirmados';
             badgeEstado.className = 'badge badge-done';
           }
           if (bloqueActualizacionDatos) bloqueActualizacionDatos.classList.add('hidden');
@@ -693,7 +600,7 @@
           if (btnGuardar) btnGuardar.textContent = 'Subir Nueva Evidencia Fotográfica';
         } else {
           if (badgeEstado) {
-            badgeEstado.textContent = 'Pendiente · ' + CORTE;
+            badgeEstado.textContent = 'Pendiente';
             badgeEstado.className = 'badge badge-pending';
           }
           if (bloqueActualizacionDatos) bloqueActualizacionDatos.classList.remove('hidden');
@@ -1204,8 +1111,7 @@
           });
         });
       }
-    })();
-  </script>
+    })();</script>
 
   <script>
     (function () {
@@ -1285,7 +1191,7 @@
         }
       }
 
-      // Interceptar respuestas de búsqueda hacia el Apps Script para leer la columna del corte al 12 de la Base Maestra
+      // Interceptar respuestas de búsqueda hacia el Apps Script para leer la columna del  de la Base Maestra
       var fetchOriginal = window.fetch;
       if (typeof fetchOriginal === 'function') {
         window.fetch = function (input, init) {
@@ -1341,8 +1247,5 @@
           setTimeout(sumarUnoCorte12, 80);
         }, true);
       }
-    })();
-  </script>
-</body>
-
-</html>
+    })();</script>
+</body></html>
