@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
   <header class="topbar">
@@ -251,7 +251,7 @@
           <div class="foto-section">
             <label class="foto-label">Fotografía de Evidencia / Asistencia *</label>
             <p class="foto-hint">
-              Puedes tomar una foto con la cámara o seleccionar una imagen. Se guardará automáticamente con tu número de cédula.
+              Puedes tomar una foto con la cámara o seleccionar una imagen. Se guardará automáticamente con tu número de cédula, o puedes marcar <strong>Día trabajado</strong> sin foto.
             </p>
 
             <div class="foto-actions">
@@ -271,6 +271,9 @@
           <div class="submit-bar">
             <button type="submit" id="btnGuardar" class="btn btn-success btn-lg">
               Guardar Registro y Subir Evidencia
+            </button>
+            <button type="button" id="btnDiaTrabajado" class="btn btn-outline btn-lg">
+              🗓️ Día trabajado (sin foto)
             </button>
           </div>
         </form>
@@ -406,6 +409,6 @@
     }
   </script>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
