@@ -819,21 +819,15 @@
             delete cacheBuscar[registroActual.cedula];
             if (data.registro) {
               registroActual = data.registro;
-              registroActual.reasignadoPorTutor = true;
-              guardarEstadoLocal(registroActual.cedula, {
-                hojaOrigen: registroActual.hojaOrigen || nuevaHoja,
-                reasignadoPorTutor: true
-              });
-              renderFicha(registroActual);
             } else {
               registroActual.hojaOrigen = data.hojaDestino || nuevaHoja;
-              registroActual.reasignadoPorTutor = true;
-              guardarEstadoLocal(registroActual.cedula, {
-                hojaOrigen: registroActual.hojaOrigen,
-                reasignadoPorTutor: true
-              });
-              renderFicha(registroActual);
             }
+            registroActual.reasignadoPorTutor = true;
+            guardarEstadoLocal(registroActual.cedula, {
+              hojaOrigen: registroActual.hojaOrigen,
+              reasignadoPorTutor: true
+            });
+            renderFicha(registroActual);
 
             if (inputPinAdmin) inputPinAdmin.value = '';
             if (selectNuevaHoja) selectNuevaHoja.value = '';
@@ -958,6 +952,48 @@
 
       if (btnQuitarFoto) btnQuitarFoto.addEventListener('click', limpiarFoto);
 
+      function recolectarDatosFormulario(actualizarDatos) {
+        var estudia = registroActual.estudia || '';
+        var subtutor = registroActual.subtutor || '';
+        var dondeEstudia = '';
+        var cantonUbicado = registroActual.cantonUbicado || registroActual.hojaOrigen || '';
+        var observacion = actualizarDatos ? (inputObservacion ? inputObservacion.value.trim() : '') : '';
+
+        if (actualizarDatos) {
+          estudia = selectEstudia ? selectEstudia.value.trim() : '';
+          subtutor = selectSubtutor ? selectSubtutor.value.trim() : '';
+          dondeEstudia = inputDondeEstudia ? inputDondeEstudia.value.trim() : '';
+
+          if (!estudia || !subtutor) {
+            return { error: 'Completa si estudias actualmente y selecciona tu subtutor o reasignación.' };
+          }
+          if (estudia === 'Sí') {
+            if (!dondeEstudia) {
+              if (inputDondeEstudia) inputDondeEstudia.focus();
+              return { error: 'Indica dónde estudias (Universidad, Instituto o Colegio).' };
+            }
+            observacion = observacion
+              ? ('Estudia en: ' + dondeEstudia + ' | ' + observacion)
+              : ('Estudia en: ' + dondeEstudia);
+          }
+          var sinUb = registroActual.hojaOrigen === 'No Presentados' || registroActual.hojaOrigen === 'Sin Cantón';
+          if (sinUb) {
+            cantonUbicado = selectCantonUbicado ? selectCantonUbicado.value.trim() : '';
+            if (!cantonUbicado) {
+              return { error: 'Selecciona el cantón donde realiza actividades.' };
+            }
+          }
+        }
+
+        return {
+          estudia: estudia,
+          subtutor: subtutor,
+          dondeEstudia: dondeEstudia,
+          cantonUbicado: cantonUbicado,
+          observacion: observacion
+        };
+      }
+
       function confirmarRegistroEnUI(actualizarDatos, estudia, subtutor, observacion, data, esDiaTrabajado) {
         var totalSrv = (data && data.fotosGuardadas !== undefined) ? Number(data.fotosGuardadas) : null;
         var nuevoTotal = (totalSrv !== null && isFinite(totalSrv))
@@ -1018,37 +1054,10 @@
 
           var yaValidado = Boolean(registroActual.yaActualizo);
           var actualizarDatos = !yaValidado;
-          var estudia = registroActual.estudia || '';
-          var subtutor = registroActual.subtutor || '';
-          var dondeEstudia = '';
-          var cantonUbicado = registroActual.cantonUbicado || registroActual.hojaOrigen || '';
-          var observacion = inputObservacion ? inputObservacion.value.trim() : '';
-
-          if (actualizarDatos) {
-            estudia = selectEstudia ? selectEstudia.value.trim() : '';
-            subtutor = selectSubtutor ? selectSubtutor.value.trim() : '';
-            dondeEstudia = inputDondeEstudia ? inputDondeEstudia.value.trim() : '';
-
-            if (!estudia || !subtutor) {
-              mostrarAlerta(mensajeGuardado, 'Completa si estudias actualmente y selecciona tu subtutor o reasignación.', 'error');
-              return;
-            }
-            if (estudia === 'Sí') {
-              if (!dondeEstudia) {
-                mostrarAlerta(mensajeGuardado, 'Indica dónde estudias (Universidad, Instituto o Colegio).', 'error');
-                if (inputDondeEstudia) inputDondeEstudia.focus();
-                return;
-              }
-              observacion = observacion ? ('Estudia en: ' + dondeEstudia + ' | ' + observacion) : ('Estudia en: ' + dondeEstudia);
-            }
-            var sinUb = registroActual.hojaOrigen === 'No Presentados' || registroActual.hojaOrigen === 'Sin Cantón';
-            if (sinUb) {
-              cantonUbicado = selectCantonUbicado ? selectCantonUbicado.value.trim() : '';
-              if (!cantonUbicado) {
-                mostrarAlerta(mensajeGuardado, 'Selecciona el cantón donde realiza actividades.', 'error');
-                return;
-              }
-            }
+          var formData = recolectarDatosFormulario(actualizarDatos);
+          if (formData.error) {
+            mostrarAlerta(mensajeGuardado, formData.error, 'error');
+            return;
           }
 
           var origTxt = btnDiaTrabajado.textContent;
@@ -1070,11 +1079,11 @@
             hojaOrigen: registroActual.hojaOrigen,
             filaOrigen: registroActual.filaOrigen,
             actualizarDatos: actualizarDatos,
-            estudia: estudia,
-            dondeEstudia: dondeEstudia,
-            subtutor: subtutor,
-            cantonUbicado: cantonUbicado,
-            observacion: observacion,
+            estudia: formData.estudia,
+            dondeEstudia: formData.dondeEstudia,
+            subtutor: formData.subtutor,
+            cantonUbicado: formData.cantonUbicado,
+            observacion: formData.observacion,
             reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
             selfieBase64: '',
             selfieMime: 'image/jpeg'
@@ -1083,7 +1092,14 @@
               mostrarAlerta(mensajeGuardado, data.error, 'error');
               return;
             }
-            confirmarRegistroEnUI(actualizarDatos, estudia, subtutor, observacion, data, true);
+            confirmarRegistroEnUI(
+              actualizarDatos,
+              formData.estudia,
+              formData.subtutor,
+              formData.observacion,
+              data,
+              true
+            );
           }).catch(function () {
             mostrarAlerta(mensajeGuardado, 'No se pudo confirmar el día trabajado en el servidor. Intenta de nuevo.', 'error');
           }).finally(function () {
@@ -1101,37 +1117,10 @@
 
           var yaValidado = Boolean(registroActual.yaActualizo);
           var actualizarDatos = !yaValidado;
-          var estudia = registroActual.estudia || '';
-          var subtutor = registroActual.subtutor || '';
-          var dondeEstudia = '';
-          var cantonUbicado = registroActual.cantonUbicado || registroActual.hojaOrigen || '';
-          var observacion = yaValidado ? '' : (inputObservacion ? inputObservacion.value.trim() : '');
-
-          if (actualizarDatos) {
-            estudia = selectEstudia ? selectEstudia.value.trim() : '';
-            subtutor = selectSubtutor ? selectSubtutor.value.trim() : '';
-            dondeEstudia = inputDondeEstudia ? inputDondeEstudia.value.trim() : '';
-
-            if (!estudia || !subtutor) {
-              mostrarAlerta(mensajeGuardado, 'Completa si estudias actualmente y selecciona tu subtutor o reasignación.', 'error');
-              return;
-            }
-            if (estudia === 'Sí') {
-              if (!dondeEstudia) {
-                mostrarAlerta(mensajeGuardado, 'Indica dónde estudias (Universidad, Instituto o Colegio).', 'error');
-                if (inputDondeEstudia) inputDondeEstudia.focus();
-                return;
-              }
-              observacion = observacion ? ('Estudia en: ' + dondeEstudia + ' | ' + observacion) : ('Estudia en: ' + dondeEstudia);
-            }
-            var sinUb = registroActual.hojaOrigen === 'No Presentados' || registroActual.hojaOrigen === 'Sin Cantón';
-            if (sinUb) {
-              cantonUbicado = selectCantonUbicado ? selectCantonUbicado.value.trim() : '';
-              if (!cantonUbicado) {
-                mostrarAlerta(mensajeGuardado, 'Selecciona el cantón donde realiza actividades.', 'error');
-                return;
-              }
-            }
+          var formData = recolectarDatosFormulario(actualizarDatos);
+          if (formData.error) {
+            mostrarAlerta(mensajeGuardado, formData.error, 'error');
+            return;
           }
 
           if (!fotoBase64) {
@@ -1159,11 +1148,11 @@
             hojaOrigen: registroActual.hojaOrigen,
             filaOrigen: registroActual.filaOrigen,
             actualizarDatos: actualizarDatos,
-            estudia: estudia,
-            dondeEstudia: dondeEstudia,
-            subtutor: subtutor,
-            cantonUbicado: cantonUbicado,
-            observacion: observacion,
+            estudia: formData.estudia,
+            dondeEstudia: formData.dondeEstudia,
+            subtutor: formData.subtutor,
+            cantonUbicado: formData.cantonUbicado,
+            observacion: formData.observacion,
             reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
             selfieBase64: fotoBase64,
             selfieMime: fotoMime
@@ -1172,7 +1161,14 @@
               mostrarAlerta(mensajeGuardado, data.error, 'error');
               return;
             }
-            confirmarRegistroEnUI(actualizarDatos, estudia, subtutor, observacion, data, false);
+            confirmarRegistroEnUI(
+              actualizarDatos,
+              formData.estudia,
+              formData.subtutor,
+              formData.observacion,
+              data,
+              false
+            );
           }).catch(function () {
             mostrarAlerta(mensajeGuardado, 'No se pudo confirmar el guardado en el servidor. Intenta de nuevo.', 'error');
           }).finally(function () {
