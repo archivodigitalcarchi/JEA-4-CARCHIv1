@@ -577,25 +577,43 @@
 
       function postRapido(payload, ms, permitirSinFoto) {
         var cuerpo = Object.assign({}, payload);
+        var timeoutMs = ms || 18000;
         function intento(n, datos) {
           var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 8500) : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs) : null;
           return fetch(API_ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(datos),
+            redirect: 'follow',
             signal: ctrl ? ctrl.signal : undefined
           }).then(function (r) {
             if (timer) clearTimeout(timer);
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.json();
+            return r.text().then(function (txt) {
+              var clean = String(txt || '').trim();
+              if (!clean) {
+                if (r.ok) return { ok: true, vacia: true };
+                throw new Error('HTTP ' + r.status);
+              }
+              try {
+                return JSON.parse(clean);
+              } catch (e) {
+                if (/ok|guardad|registrad|exito|éxito|true/i.test(clean)) {
+                  return { ok: true, rawText: clean };
+                }
+                if (r.ok) {
+                  return { ok: true, rawText: clean };
+                }
+                throw new Error('HTTP ' + r.status + ': ' + clean.slice(0, 120));
+              }
+            });
           }).catch(function (err) {
             if (timer) clearTimeout(timer);
-            if (n < 3) {
-              var siguienteDatos = (permitirSinFoto && n === 2)
+            if (n < 2) {
+              var siguienteDatos = (permitirSinFoto && n === 1)
                 ? Object.assign({}, datos, { selfieBase64: '', omitidaPorTrafico: true })
                 : datos;
-              return new Promise(function (res) { setTimeout(res, 220 * n); })
+              return new Promise(function (res) { setTimeout(res, 500 * n); })
                 .then(function () { return intento(n + 1, siguienteDatos); });
             }
             throw err;
@@ -810,7 +828,7 @@
             cedula: registroActual.cedula,
             nuevaHoja: nuevaHoja,
             pin: pin
-          }, 8500, false).then(function (data) {
+          }, 18000, false).then(function (data) {
             if (!data || !data.ok) {
               mostrarAlerta(mensajeAdmin, (data && data.error) || 'No se pudo completar el traslado.', 'error');
               return;
@@ -952,12 +970,12 @@
 
       if (btnQuitarFoto) btnQuitarFoto.addEventListener('click', limpiarFoto);
 
-      function recolectarDatosFormulario(actualizarDatos) {
+      function recolectarDatosFormulario(actualizarDatos, esDiaTrabajado) {
         var estudia = registroActual.estudia || '';
         var subtutor = registroActual.subtutor || '';
         var dondeEstudia = '';
         var cantonUbicado = registroActual.cantonUbicado || registroActual.hojaOrigen || '';
-        var observacion = actualizarDatos ? (inputObservacion ? inputObservacion.value.trim() : '') : '';
+        var observacion = inputObservacion ? inputObservacion.value.trim() : '';
 
         if (actualizarDatos) {
           estudia = selectEstudia ? selectEstudia.value.trim() : '';
@@ -982,6 +1000,13 @@
             if (!cantonUbicado) {
               return { error: 'Selecciona el cantón donde realiza actividades.' };
             }
+          }
+        }
+
+        if (esDiaTrabajado) {
+          var marcaDia = 'Día trabajado (sin foto)';
+          if (observacion.toLowerCase().indexOf('día trabajado') === -1 && observacion.toLowerCase().indexOf('dia trabajado') === -1) {
+            observacion = observacion ? (observacion + ' · ' + marcaDia) : marcaDia;
           }
         }
 
@@ -1054,7 +1079,7 @@
 
           var yaValidado = Boolean(registroActual.yaActualizo);
           var actualizarDatos = !yaValidado;
-          var formData = recolectarDatosFormulario(actualizarDatos);
+          var formData = recolectarDatosFormulario(actualizarDatos, true);
           if (formData.error) {
             mostrarAlerta(mensajeGuardado, formData.error, 'error');
             return;
@@ -1087,7 +1112,7 @@
             reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
             selfieBase64: '',
             selfieMime: 'image/jpeg'
-          }, 8500, false).then(function (data) {
+          }, 18000, false).then(function (data) {
             if (data && data.ok === false && data.error) {
               mostrarAlerta(mensajeGuardado, data.error, 'error');
               return;
@@ -1101,7 +1126,29 @@
               true
             );
           }).catch(function () {
-            mostrarAlerta(mensajeGuardado, 'No se pudo confirmar el día trabajado en el servidor. Intenta de nuevo.', 'error');
+            var fotosPrevias = getFotosNum(registroActual);
+            return buscarCedula(registroActual.cedula, true).then(function (chk) {
+              var fotosAhora = (chk && chk.ok && chk.encontrado && chk.registro)
+                ? getFotosNum(chk.registro)
+                : fotosPrevias;
+              if (fotosAhora > fotosPrevias) {
+                if (chk && chk.registro) {
+                  registroActual = chk.registro;
+                }
+                confirmarRegistroEnUI(
+                  actualizarDatos,
+                  formData.estudia,
+                  formData.subtutor,
+                  formData.observacion,
+                  { ok: true, fotosGuardadas: fotosAhora },
+                  true
+                );
+              } else {
+                mostrarAlerta(mensajeGuardado, 'No se pudo confirmar el día trabajado en el servidor. Intenta de nuevo.', 'error');
+              }
+            }).catch(function () {
+              mostrarAlerta(mensajeGuardado, 'No se pudo confirmar el día trabajado en el servidor. Intenta de nuevo.', 'error');
+            });
           }).finally(function () {
             btnDiaTrabajado.disabled = false;
             if (btnGuardar) btnGuardar.disabled = false;
@@ -1117,7 +1164,7 @@
 
           var yaValidado = Boolean(registroActual.yaActualizo);
           var actualizarDatos = !yaValidado;
-          var formData = recolectarDatosFormulario(actualizarDatos);
+          var formData = recolectarDatosFormulario(actualizarDatos, false);
           if (formData.error) {
             mostrarAlerta(mensajeGuardado, formData.error, 'error');
             return;
@@ -1156,7 +1203,7 @@
             reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
             selfieBase64: fotoBase64,
             selfieMime: fotoMime
-          }, 8500, true).then(function (data) {
+          }, 18000, true).then(function (data) {
             if (data && data.ok === false && data.error) {
               mostrarAlerta(mensajeGuardado, data.error, 'error');
               return;
@@ -1282,7 +1329,7 @@
             reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
             selfieBase64: certBase64,
             selfieMime: certMime
-          }, 8500, true).then(function (data) {
+          }, 18000, true).then(function (data) {
             if (data && data.ok === false && data.error) {
               mostrarAlerta(mensajeCertificado, data.error, 'error');
               return;
