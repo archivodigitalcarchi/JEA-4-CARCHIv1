@@ -1117,6 +1117,91 @@
     (function () {
       var BASE_CORTE12_POR_CEDULA = {};
       var ENVIO_EN_CURSO = false;
+      var ULTIMO_DISPARO_MAS_UNO = 0;
+
+      var styleEl = document.createElement('style');
+      styleEl.textContent = [
+        '@keyframes jea4PlusOneZoom {',
+        '  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.85); }',
+        '  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.8); }',
+        '  75% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.72); }',
+        '  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }',
+        '}',
+        '.jea4-plus-one-overlay {',
+        '  position: fixed;',
+        '  left: 50%;',
+        '  top: 50%;',
+        '  z-index: 99999;',
+        '  pointer-events: none;',
+        '  user-select: none;',
+        '  font-family: Inter, system-ui, -apple-system, sans-serif;',
+        '  font-weight: 800;',
+        '  font-size: clamp(4.5rem, 18vw, 9.5rem);',
+        '  line-height: 1;',
+        '  letter-spacing: -0.04em;',
+        '  color: #16a34a;',
+        '  text-shadow: 0 12px 32px rgba(22, 163, 74, 0.28), 0 0 2px rgba(255, 255, 255, 0.9);',
+        '  will-change: transform, opacity;',
+        '  animation: jea4PlusOneZoom 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;',
+        '}'
+      ].join('');
+      document.head.appendChild(styleEl);
+
+      function lanzarEfectoMasUno() {
+        var ahora = Date.now();
+        // Evita duplicar si submit/click y fetch disparan en el mismo instante
+        if (ahora - ULTIMO_DISPARO_MAS_UNO < 350) return;
+        ULTIMO_DISPARO_MAS_UNO = ahora;
+
+        var badge = document.createElement('div');
+        badge.className = 'jea4-plus-one-overlay';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.textContent = '+1';
+        document.body.appendChild(badge);
+
+        setTimeout(function () {
+          if (badge && badge.parentNode) {
+            badge.parentNode.removeChild(badge);
+          }
+        }, 1100);
+      }
+
+      // Disparo inmediato al momento de subir nueva evidencia o marcar día trabajado
+      document.addEventListener('click', function (ev) {
+        var target = ev.target;
+        var btn = target && target.closest ? target.closest('#btnDiaTrabajado, #btnGuardar') : null;
+        if (!btn) return;
+
+        if (btn.id === 'btnDiaTrabajado') {
+          lanzarEfectoMasUno();
+          return;
+        }
+
+        if (btn.id === 'btnGuardar') {
+          var prev = document.getElementById('previewContainer');
+          var bloqueDatos = document.getElementById('bloqueActualizacionDatos');
+          var esSoloEvidencia = bloqueDatos && bloqueDatos.classList.contains('hidden');
+          var tieneFoto = prev && !prev.classList.contains('hidden');
+          if (esSoloEvidencia || tieneFoto) {
+            lanzarEfectoMasUno();
+          }
+        }
+      }, true);
+
+      document.addEventListener('submit', function (ev) {
+        if (ev.target && ev.target.id === 'formRegistro') {
+          var prev = document.getElementById('previewContainer');
+          var bloqueDatos = document.getElementById('bloqueActualizacionDatos');
+          var selEst = document.getElementById('selectEstudia');
+          var selSub = document.getElementById('selectSubtutor');
+          var tieneFoto = prev && !prev.classList.contains('hidden');
+          var datosOk = (bloqueDatos && bloqueDatos.classList.contains('hidden')) ||
+                          (selEst && selEst.value && selSub && selSub.value);
+          if (tieneFoto && datosOk) {
+            lanzarEfectoMasUno();
+          }
+        }
+      }, true);
 
       function getElCorte12() {
         return document.getElementById('lblFotosRealizadasCorte12');
@@ -1216,8 +1301,6 @@
         var ced = (cedMatch && cedMatch[1]) || getCedulaActual();
         if (!ced) return;
 
-        // Si no estamos en medio de un guardado local que acaba de sumar +1,
-        // tomamos el dato real que devuelve el servidor para esa cédula como el dato obtenido hasta el corte 12
         var datoServidor = extraerDatoFotosServidor(jsonData);
         if (datoServidor !== null && !ENVIO_EN_CURSO) {
           guardarCorte12Local(ced, datoServidor);
@@ -1236,6 +1319,7 @@
 
           if (esRegistrar) {
             ENVIO_EN_CURSO = true;
+            lanzarEfectoMasUno();
           }
 
           return origFetch.apply(this, arguments).then(function (resp) {
@@ -1273,7 +1357,10 @@
         XMLHttpRequest.prototype.send = function (body) {
           var self = this;
           var esRegistrar = typeof body === 'string' && body.indexOf('"action":"registrar"') !== -1;
-          if (esRegistrar) ENVIO_EN_CURSO = true;
+          if (esRegistrar) {
+            ENVIO_EN_CURSO = true;
+            lanzarEfectoMasUno();
+          }
 
           if (this._urlC12 && this._urlC12.indexOf('action=buscar') !== -1) {
             this.addEventListener('load', function () {
