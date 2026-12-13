@@ -563,8 +563,6 @@
         if (lblFotosGuardadas) lblFotosGuardadas.textContent = String(reg.fotosGuardadas);
         if (lblCertificadosSubidos) lblCertificadosSubidos.textContent = String(reg.certificadosSubidos);
 
-
-
         limpiarFoto();
         limpiarCert();
         if (inputObservacion) inputObservacion.value = '';
@@ -1119,10 +1117,8 @@
       var elFotosGuardadas = document.getElementById('lblFotosGuardadas');
       var elInputCedula = document.getElementById('inputCedula');
       var elFormBuscar = document.getElementById('formBuscar');
-      var elFormRegistro = document.getElementById('formRegistro');
-      var elBtnDia = document.getElementById('btnDiaTrabajado');
 
-      function extraerValorCorte12DesdeObjeto(obj) {
+      function extraerValorBaseMatriz(obj) {
         if (!obj || typeof obj !== 'object') return null;
         var clavesPrioritarias = [
           'fotosCorte12',
@@ -1134,7 +1130,9 @@
           'corte12',
           'corte_12',
           'totalFotosCorte12',
-          'cantidadFotosCorte12'
+          'cantidadFotosCorte12',
+          'fotosBaseMaestra',
+          'fotos_base_maestra'
         ];
         for (var i = 0; i < clavesPrioritarias.length; i++) {
           var k = clavesPrioritarias[i];
@@ -1146,7 +1144,7 @@
         for (var j = 0; j < keys.length; j++) {
           var keyNorm = keys[j].toLowerCase().replace(/[^a-z0-9]/g, '');
           if (
-            (keyNorm.indexOf('corte12') !== -1 || keyNorm.indexOf('12') !== -1) &&
+            (keyNorm.indexOf('corte12') !== -1 || keyNorm.indexOf('12') !== -1 || keyNorm.indexOf('maestra') !== -1) &&
             (keyNorm.indexOf('foto') !== -1 || keyNorm.indexOf('corte') !== -1 || keyNorm.indexOf('evidencia') !== -1)
           ) {
             var val = obj[keys[j]];
@@ -1158,40 +1156,42 @@
         return null;
       }
 
-      function leerCacheCorte12(ced) {
+      function leerCacheEstatico(ced) {
         try {
-          var r = localStorage.getItem('jea4_corte12_col_' + ced);
+          var r = localStorage.getItem('jea4_corte12_estatico_' + ced);
           return r ? r : null;
         } catch (e) {
           return null;
         }
       }
 
-      function guardarCacheCorte12(ced, val) {
+      function guardarCacheEstatico(ced, val) {
         if (!ced || val === null || val === undefined || val === '') return;
         try {
-          localStorage.setItem('jea4_corte12_col_' + ced, String(val));
+          localStorage.setItem('jea4_corte12_estatico_' + ced, String(val));
         } catch (e) {}
       }
 
-      function pintarValorCorte12(ced, val) {
+      function fijarValorEstatico(ced, val) {
         if (!elFotosCorte12) return;
         if (val !== null && val !== undefined && String(val).trim() !== '') {
-          elFotosCorte12.textContent = String(val).trim();
-          if (ced) guardarCacheCorte12(ced, String(val).trim());
+          var limpio = String(val).trim();
+          elFotosCorte12.textContent = limpio;
+          if (ced) guardarCacheEstatico(ced, limpio);
         } else {
-          var guardado = ced ? leerCacheCorte12(ced) : null;
+          var guardado = ced ? leerCacheEstatico(ced) : null;
           if (guardado !== null) {
             elFotosCorte12.textContent = guardado;
           } else if (elFotosGuardadas && String(elFotosGuardadas.textContent || '').trim() !== '') {
-            elFotosCorte12.textContent = String(elFotosGuardadas.textContent).trim();
+            var inicial = String(elFotosGuardadas.textContent).trim();
+            elFotosCorte12.textContent = inicial;
+            if (ced) guardarCacheEstatico(ced, inicial);
           } else {
             elFotosCorte12.textContent = '0';
           }
         }
       }
 
-      // Interceptar respuestas de búsqueda hacia el Apps Script para leer la columna del  de la Base Maestra
       var fetchOriginal = window.fetch;
       if (typeof fetchOriginal === 'function') {
         window.fetch = function (input, init) {
@@ -1206,8 +1206,10 @@
               clon.json().then(function (data) {
                 var ced = cedUrl || (elInputCedula ? elInputCedula.value.replace(/\D/g, '') : '');
                 var reg = data && data.registro ? data.registro : data;
-                var encontradoCorte12 = extraerValorCorte12DesdeObjeto(reg) || extraerValorCorte12DesdeObjeto(data);
-                pintarValorCorte12(ced, encontradoCorte12);
+                var valorMatriz = extraerValorBaseMatriz(reg) || extraerValorBaseMatriz(data);
+                setTimeout(function () {
+                  fijarValorEstatico(ced, valorMatriz);
+                }, 120);
               }).catch(function () {});
             }
             return resp;
@@ -1219,33 +1221,14 @@
         elFormBuscar.addEventListener('submit', function () {
           var ced = elInputCedula ? elInputCedula.value.replace(/\D/g, '').slice(0, 10) : '';
           if (elFotosCorte12) {
-            elFotosCorte12.textContent = ced && leerCacheCorte12(ced) !== null ? leerCacheCorte12(ced) : 'Consultando...';
+            var previo = ced ? leerCacheEstatico(ced) : null;
+            elFotosCorte12.textContent = previo !== null ? previo : 'Consultando...';
           }
           setTimeout(function () {
-            if (ced) pintarValorCorte12(ced, null);
-          }, 900);
-        }, true);
-      }
-
-      function sumarUnoCorte12() {
-        var ced = elInputCedula ? elInputCedula.value.replace(/\D/g, '').slice(0, 10) : '';
-        if (!elFotosCorte12) return;
-        var actual = Number(String(elFotosCorte12.textContent || '0').replace(/[^0-9.-]/g, ''));
-        var next = (isFinite(actual) && actual >= 0 ? actual : 0) + 1;
-        elFotosCorte12.textContent = String(next);
-        if (ced) guardarCacheCorte12(ced, String(next));
-      }
-
-      if (elFormRegistro) {
-        elFormRegistro.addEventListener('submit', function () {
-          setTimeout(sumarUnoCorte12, 80);
-        }, true);
-      }
-
-      if (elBtnDia) {
-        elBtnDia.addEventListener('click', function () {
-          setTimeout(sumarUnoCorte12, 80);
+            if (ced) fijarValorEstatico(ced, null);
+          }, 950);
         }, true);
       }
     })();</script>
-</body></html>
+</body>
+</html>
