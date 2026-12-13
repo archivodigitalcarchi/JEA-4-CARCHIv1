@@ -12,26 +12,48 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=16" />
+  <style>
+    .alert-warning-fotos {
+      background-color: #fff8e6;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .alert-warning-fotos strong {
+      font-weight: 700;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-wrap">
         <div class="logo-box">
-          <img src="IMG_2891.jpeg" alt="MiT Jóvenes en Acción 4 Edición" class="brand-logo" /></div>
+          <img src="IMG_2891.jpeg" alt="MiT Jóvenes en Acción 4 Edición" class="brand-logo" />
+        </div>
         <div class="brand">
           <span class="badge-program">JÓVENES EN ACCIÓN 4 · CARCHI</span>
-          <h1>Registro de Asistencia, Reasignación y Evidencia</h1></div></div>
+          <h1>Registro de Asistencia, Reasignación y Evidencia</h1>
+        </div>
+      </div>
       <div class="status-pill" id="apiStatusPill">
         <span class="dot"></span>
-        <span>Sistema V12 en línea</span></div></div></header>
+        <span>Sistema V12 en línea</span>
+      </div>
+    </div>
+  </header>
 
   <main class="container">
     <!-- PASO 1: BUSCADOR POR CÉDULA -->
     <section class="card search-card">
       <div class="card-header">
         <h2>1. Consulta por Número de Cédula</h2>
-        <p>Ingresa los 10 dígitos de tu cédula para verificar tu convocatoria, fecha, turno y tutor.</p></div>
+        <p>Ingresa los 10 dígitos de tu cédula para verificar tu convocatoria, fecha, turno y tutor.</p>
+      </div>
 
       <form id="formBuscar" class="search-form" autocomplete="off">
         <div class="input-group">
@@ -44,10 +66,14 @@
             required
           />
           <button type="submit" id="btnBuscar" class="btn btn-primary">
-            Buscar Registro</button></div>
-        <small class="hint">Solo números (10 dígitos). Si empieza con 0, inclúyelo · Consulta rápida.</small></form>
+            Buscar Registro
+          </button>
+        </div>
+        <small class="hint">Solo números (10 dígitos). Si empieza con 0, inclúyelo · Consulta rápida.</small>
+      </form>
 
-      <div id="mensajeBusqueda" class="alert hidden"></div></section>
+      <div id="mensajeBusqueda" class="alert hidden"></div>
+    </section>
 
     <!-- PASO 2: FICHA DEL JOVEN Y FORMULARIO -->
     <section id="seccionResultado" class="hidden">
@@ -56,50 +82,68 @@
         <div class="card-header row-between">
           <div>
             <span class="eyebrow">REGISTRO ENCONTRADO</span>
-            <h2 id="lblNombre">—</h2></div>
-          <span id="badgeEstado" class="badge badge-pending">Pendiente</span></div>
+            <h2 id="lblNombre">—</h2>
+          </div>
+          <span id="badgeEstado" class="badge badge-pending">Pendiente</span>
+        </div>
 
+        <div id="alertaFaltaActividades" class="alert-warning-fotos hidden" role="alert">
+          ⚠️ <strong>Falta de actividades:</strong> Este registro tiene <span id="lblDetalleFaltaFotos">0 de 4 fotos mínimas</span>. Recuerda subir evidencias o registrar días trabajados para completar el mínimo.
+        </div>
 
         <div class="grid-datos">
           <div class="dato-box">
             <span class="dato-label">Cédula</span>
-            <strong id="lblCedula">—</strong></div>
+            <strong id="lblCedula">—</strong>
+          </div>
           <div class="dato-box">
             <span class="dato-label">Cantón Domicilio</span>
-            <strong id="lblCanton">—</strong></div>
+            <strong id="lblCanton">—</strong>
+          </div>
           <div class="dato-box">
             <span class="dato-label">Pestaña / Grupo Actual</span>
-            <strong id="lblHojaActual">—</strong></div>
+            <strong id="lblHojaActual">—</strong>
+          </div>
           <div class="dato-box">
             <span class="dato-label">Tutor General</span>
-            <strong id="lblTutor">—</strong></div>
+            <strong id="lblTutor">—</strong>
+          </div>
           <div class="dato-box">
             <span class="dato-label">Turno / Horario</span>
-            <strong id="lblHorario">—</strong></div>
+            <strong id="lblHorario">—</strong>
+          </div>
           <div class="dato-box">
             <span class="dato-label">Grupo de Apoyo / Dependencia</span>
-            <strong id="lblGrupoApoyo">—</strong></div>
+            <strong id="lblGrupoApoyo">—</strong>
+          </div>
           <div class="dato-box">
             <span class="dato-label">Subtutor / Reasignación</span>
-            <strong id="lblSubtutorActual">—</strong></div>
+            <strong id="lblSubtutorActual">—</strong>
+          </div>
           <div class="dato-box">
             <span class="dato-label">¿Estudia actualmente?</span>
-            <strong id="lblEstudiaActual">—</strong></div>
+            <strong id="lblEstudiaActual">—</strong>
+          </div>
           <div class="dato-box">
             <span class="dato-label">Fotos Guardadas</span>
-            <strong id="lblFotosGuardadas">0</strong></div>
-<div class="dato-box">
+            <strong id="lblFotosGuardadas">0</strong>
+          </div>
+          <div class="dato-box">
             <span class="dato-label">Certificados Subidos</span>
-            <strong id="lblCertificadosSubidos">0</strong></div></div>
+            <strong id="lblCertificadosSubidos">0</strong>
+          </div>
+        </div>
 
         <!-- PANEL ADMINISTRATIVO DE TRASLADO CON PIN 2026 -->
         <div class="admin-panel">
           <button type="button" id="btnToggleAdmin" class="btn-link">
-            🔒 Opciones de Tutor: Trasladar joven a otra hoja / grupo</button>
+            🔒 Opciones de Tutor: Trasladar joven a otra hoja / grupo
+          </button>
 
           <div id="boxAdminReasignar" class="admin-box hidden">
             <p class="admin-note">
-              Traslada físicamente este registro hacia otra pestaña o grupo de la Base Maestra (conservando su cantón de domicilio y actualizando el Buscador).</p>
+              Traslada físicamente este registro hacia otra pestaña o grupo de la Base Maestra (conservando su cantón de domicilio y actualizando el Buscador).
+            </p>
             <div class="admin-grid">
               <div>
                 <label for="selectNuevaHoja">Pestaña / Grupo Destino</label>
@@ -126,21 +170,32 @@
                   <option value="Bolívar">Bolívar</option>
                   <option value="San Pedro de Huaca">San Pedro de Huaca</option>
                   <option value="No Presentados">No Presentados</option>
-                  <option value="Sin Cantón">Sin Cantón</option></select></div>
+                  <option value="Sin Cantón">Sin Cantón</option>
+                </select>
+              </div>
               <div>
                 <label for="inputPinAdmin">PIN de Tutor</label>
-                <input type="password" id="inputPinAdmin" maxlength="8" placeholder="PIN" /></div>
+                <input type="password" id="inputPinAdmin" maxlength="8" placeholder="PIN" />
+              </div>
               <div class="admin-btn-wrap">
                 <button type="button" id="btnEjecutarTraslado" class="btn btn-warning">
-                  Ejecutar Traslado</button></div></div>
-            <div id="mensajeAdmin" class="alert hidden"></div></div></div></article>
+                  Ejecutar Traslado
+                </button>
+              </div>
+            </div>
+            <div id="mensajeAdmin" class="alert hidden"></div>
+          </div>
+        </div>
+      </article>
 
       <!-- TARJETA 2: CONFIRMACIÓN DE DATOS Y EVIDENCIA FOTOGRÁFICA -->
       <article class="card form-card">
         <div class="card-header">
           <h2>2. Confirmación de Datos y Evidencia Fotográfica</h2>
           <p id="subtituloFormulario">
-            Completa tus datos de seguimiento y sube tu fotografía de asistencia.</p></div>
+            Completa tus datos de seguimiento y sube tu fotografía de asistencia.
+          </p>
+        </div>
 
         <form id="formRegistro">
           <div id="bloqueActualizacionDatos">
@@ -150,7 +205,9 @@
                 <select id="selectEstudia" required onchange="toggleCampoDondeEstudia(this.value)">
                   <option value="">-- Selecciona una opción --</option>
                   <option value="Sí">Sí</option>
-                  <option value="No">No</option></select></div>
+                  <option value="No">No</option>
+                </select>
+              </div>
 
               <div class="form-group">
                 <label for="selectSubtutor">Subtutor / Reasignación *</label>
@@ -163,7 +220,9 @@
                   <option value="Gestión documental Patricio E">Gestión documental Patricio E</option>
                   <option value="Apoyo administrativo">Apoyo administrativo</option>
                   <option value="Apoyo comunitario">Apoyo comunitario</option>
-                  <option value="Grupo Prioritario">Grupo Prioritario</option></select></div>
+                  <option value="Grupo Prioritario">Grupo Prioritario</option>
+                </select>
+              </div>
 
               <div class="form-group full-width hidden" id="grupoDondeEstudia" style="display: none;">
                 <label for="inputDondeEstudia">¿Dónde estudia? (Institución / Universidad / Colegio) *</label>
@@ -172,7 +231,8 @@
                   id="inputDondeEstudia"
                   maxlength="120"
                   placeholder="Escribe el nombre de tu Universidad, Instituto o Colegio..."
-                /></div>
+                />
+              </div>
 
               <div class="form-group hidden" id="grupoCantonUbicacion">
                 <label for="selectCantonUbicado">Cantón donde realiza actividades *</label>
@@ -183,7 +243,9 @@
                   <option value="Espejo">Espejo</option>
                   <option value="Mira">Mira</option>
                   <option value="Bolívar">Bolívar</option>
-                  <option value="San Pedro de Huaca">San Pedro de Huaca</option></select></div>
+                  <option value="San Pedro de Huaca">San Pedro de Huaca</option>
+                </select>
+              </div>
 
               <div class="form-group full-width">
                 <label for="inputObservacion">Observación o novedad (opcional)</label>
@@ -192,48 +254,64 @@
                   id="inputObservacion"
                   maxlength="140"
                   placeholder="Ej: Asiste puntual / Cambio de horario autorizado"
-                /></div></div></div>
+                />
+              </div>
+            </div>
+          </div>
 
           <div class="foto-section">
             <label class="foto-label">Fotografía de Evidencia / Asistencia *</label>
             <p class="foto-hint">
-              Puedes tomar una foto con la cámara o seleccionar una imagen. Se guardará automáticamente con tu número de cédula, o puedes marcar <strong>Día trabajado</strong> sin foto.</p>
+              Puedes tomar una foto con la cámara o seleccionar una imagen. Se guardará automáticamente con tu número de cédula, o puedes marcar <strong>Día trabajado</strong> sin foto.
+            </p>
 
             <div class="foto-actions">
               <label for="inputFotoCamara" class="btn btn-secondary">📷 Tomar Foto</label>
               <input type="file" id="inputFotoCamara" accept="image/*" capture="user" class="hidden-file" />
 
               <label for="inputFotoGaleria" class="btn btn-outline">🖼️ Subir desde Galería</label>
-              <input type="file" id="inputFotoGaleria" accept="image/*" class="hidden-file" /></div>
+              <input type="file" id="inputFotoGaleria" accept="image/*" class="hidden-file" />
+            </div>
 
             <div id="previewContainer" class="preview-box hidden">
               <img id="imgPreview" alt="Vista previa de evidencia" />
-              <button type="button" id="btnQuitarFoto" class="btn-remove-foto">✕ Quitar imagen</button></div></div>
+              <button type="button" id="btnQuitarFoto" class="btn-remove-foto">✕ Quitar imagen</button>
+            </div>
+          </div>
 
           <div class="submit-bar">
             <button type="submit" id="btnGuardar" class="btn btn-success btn-lg">
-              Guardar Registro y Subir Evidencia</button>
+              Guardar Registro y Subir Evidencia
+            </button>
             <button type="button" id="btnDiaTrabajado" class="btn btn-outline btn-lg">
-              🗓️ Día trabajado (sin foto)</button></div></form>
+              🗓️ Día trabajado (sin foto)
+            </button>
+          </div>
+        </form>
 
-        <div id="mensajeGuardado" class="alert hidden"></div></article>
+        <div id="mensajeGuardado" class="alert hidden"></div>
+      </article>
 
       <!-- TARJETA 3: ACTIVIDAD ADICIONAL — CAPACITACIÓN Y ENTREGA DE CERTIFICADOS -->
       <article id="seccionCertificados" class="card cert-card hidden">
         <div class="card-header row-between">
           <div>
             <span class="eyebrow-cert">🔓 SECCIÓN DESBLOQUEADA · GRUPO PRIORITARIO / REASIGNADO</span>
-            <h2>3. Capacitación Virtual y Entrega de Certificados</h2></div>
-          <span class="badge badge-info">Mínimo 2 / semana</span></div>
+            <h2>3. Capacitación Virtual y Entrega de Certificados</h2>
+          </div>
+          <span class="badge badge-info">Mínimo 2 / semana</span>
+        </div>
 
         <div class="cert-info-box">
           <p class="cert-desc">
             Esta sección aplica exclusivamente para beneficiarios de <strong>Grupo Prioritario</strong> o
-            <strong>reasignados mediante tutor</strong> en <strong>Jóvenes en Acción 4</strong>.</p>
+            <strong>reasignados mediante tutor</strong> en <strong>Jóvenes en Acción 4</strong>.
+          </p>
           <ul class="cert-rules">
             <li>📌 <strong>Escoge la plataforma oficial de tu preferencia</strong> entre las tres opciones habilitadas abajo.</li>
             <li>📌 Completa los cursos de tu interés y obtén tus certificados aprobados.</li>
-            <li>📌 Debes subir en este apartado <strong>al menos dos (2) certificados por semana</strong> mediante fotografía o captura nítida.</li></ul>
+            <li>📌 Debes subir en este apartado <strong>al menos dos (2) certificados por semana</strong> mediante fotografía o captura nítida.</li>
+          </ul>
 
           <p class="platform-choose-label">Elige una plataforma de capacitación para ingresar:</p>
           <div class="platform-grid">
@@ -242,7 +320,9 @@
             <a href="https://elearning.trabajo.gob.ec/" target="_blank" rel="noopener noreferrer" class="btn btn-platform btn-platform-alt">
               💼 Ministerio del Trabajo (E-Learning) ↗</a>
             <a href="https://cursos.seps.gob.ec/login/index.php" target="_blank" rel="noopener noreferrer" class="btn btn-platform btn-platform-seps">
-              🏛️ Cursos Virtuales SEPS ↗</a></div></div>
+              🏛️ Cursos Virtuales SEPS ↗</a>
+          </div>
+        </div>
 
         <form id="formCertificado" class="cert-form">
           <div class="form-grid">
@@ -252,7 +332,9 @@
                 <option value="">-- Selecciona plataforma --</option>
                 <option value="Capacítate para el Empleo">Capacítate para el Empleo</option>
                 <option value="Ministerio del Trabajo (E-Learning)">Ministerio del Trabajo (E-Learning)</option>
-                <option value="Cursos Virtuales SEPS">Cursos Virtuales SEPS</option></select></div>
+                <option value="Cursos Virtuales SEPS">Cursos Virtuales SEPS</option>
+              </select>
+            </div>
 
             <div class="form-group">
               <label for="selectSemanaCert">Semana de Entrega *</label>
@@ -262,7 +344,9 @@
                 <option value="Semana 2">Semana 2</option>
                 <option value="Semana 3">Semana 3</option>
                 <option value="Semana 4">Semana 4</option>
-                <option value="Semana Adicional">Semana Adicional</option></select></div>
+                <option value="Semana Adicional">Semana Adicional</option>
+              </select>
+            </div>
 
             <div class="form-group full-width">
               <label for="inputNombreCurso">Nombre del Curso Aprobado *</label>
@@ -272,33 +356,46 @@
                 maxlength="120"
                 placeholder="Ej: Atención al Cliente / Emprendimiento / Finanzas Personales"
                 required
-              /></div></div>
+              />
+            </div>
+          </div>
 
           <div class="foto-section cert-upload-box">
             <label class="foto-label">Fotografía o Captura del Certificado (Solo Imagen JPG/PNG) *</label>
             <p class="foto-hint">
-              Para optimizar el almacenamiento, sube únicamente una <strong>foto o captura de pantalla legible</strong> de tu certificado (no PDF). Se optimizará automáticamente antes de guardarse.</p>
+              Para optimizar el almacenamiento, sube únicamente una <strong>foto o captura de pantalla legible</strong> de tu certificado (no PDF). Se optimizará automáticamente antes de guardarse.
+            </p>
 
             <div class="foto-actions">
               <label for="inputCertCamara" class="btn btn-secondary">📷 Tomar Foto al Certificado</label>
               <input type="file" id="inputCertCamara" accept="image/*" capture="environment" class="hidden-file" />
 
               <label for="inputArchivoCertificado" class="btn btn-outline">🖼️ Subir Captura / Imagen desde Galería</label>
-              <input type="file" id="inputArchivoCertificado" accept="image/*" class="hidden-file" /></div>
+              <input type="file" id="inputArchivoCertificado" accept="image/*" class="hidden-file" />
+            </div>
 
             <div id="previewCertContainer" class="preview-box hidden">
               <img id="imgCertPreview" alt="Vista previa del certificado" />
               <div class="cert-meta-row">
                 <span id="lblInfoPesoCert" class="cert-size-badge">Imagen optimizada</span>
-                <button type="button" id="btnQuitarCert" class="btn-remove-foto">✕ Quitar imagen</button></div></div></div>
+                <button type="button" id="btnQuitarCert" class="btn-remove-foto">✕ Quitar imagen</button>
+              </div>
+            </div>
+          </div>
 
           <button type="submit" id="btnSubirCertificado" class="btn btn-primary btn-lg">
-            📤 Subir Foto de Certificado</button></form>
+            📤 Subir Foto de Certificado
+          </button>
+        </form>
 
-        <div id="mensajeCertificado" class="alert hidden"></div></article></section></main>
+        <div id="mensajeCertificado" class="alert hidden"></div>
+      </article>
+    </section>
+  </main>
 
   <footer class="footer">
-    <p>Programa Jóvenes en Acción 4 · Provincia del Carchi · Versión V12</p></footer>
+    <p>Programa Jóvenes en Acción 4 · Provincia del Carchi · Versión V12</p>
+  </footer>
 
   <script>
     function toggleCampoDondeEstudia(valor) {
@@ -317,13 +414,14 @@
         input.required = false;
         input.value = '';
       }
-    }</script>
+    }
+  </script>
 
   <script>
     (function () {
       var API_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxqPXZgf_m5RBI8vZQTBmMjqP0comWW6mQDP1CqRpRnsj57aMO2WM-9v0-dv94rTYnJ8A/exec';
       var TOKEN = 'JEA4Carchi2026';
-      var CORTE = '';
+      var META_FOTOS_MINIMAS = 4;
 
       var formBuscar = document.getElementById('formBuscar');
       var inputCedula = document.getElementById('inputCedula');
@@ -331,10 +429,11 @@
       var mensajeBusqueda = document.getElementById('mensajeBusqueda');
       var seccionResultado = document.getElementById('seccionResultado');
 
+      var alertaFaltaActividades = document.getElementById('alertaFaltaActividades');
+      var lblDetalleFaltaFotos = document.getElementById('lblDetalleFaltaFotos');
+
       var lblNombre = document.getElementById('lblNombre');
       var badgeEstado = document.getElementById('badgeEstado');
-      var bannerFechaConvocatoria = document.getElementById('bannerFechaConvocatoria');
-      var lblFechaConvocatoria = document.getElementById('lblFechaConvocatoria');
       var lblCedula = document.getElementById('lblCedula');
       var lblCanton = document.getElementById('lblCanton');
       var lblHojaActual = document.getElementById('lblHojaActual');
@@ -448,6 +547,19 @@
         return 0;
       }
 
+      function actualizarAlertaFotos(numFotos) {
+        if (!alertaFaltaActividades) return;
+        var n = isFinite(Number(numFotos)) ? Number(numFotos) : 0;
+        if (n < META_FOTOS_MINIMAS) {
+          if (lblDetalleFaltaFotos) {
+            lblDetalleFaltaFotos.textContent = n + ' de ' + META_FOTOS_MINIMAS + ' fotos mínimas';
+          }
+          alertaFaltaActividades.classList.remove('hidden');
+        } else {
+          alertaFaltaActividades.classList.add('hidden');
+        }
+      }
+
       function fetchRapido(url, ms) {
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 8000) : null;
@@ -559,7 +671,7 @@
         if (lblFotosGuardadas) lblFotosGuardadas.textContent = String(reg.fotosGuardadas);
         if (lblCertificadosSubidos) lblCertificadosSubidos.textContent = String(reg.certificadosSubidos);
 
-
+        actualizarAlertaFotos(reg.fotosGuardadas);
 
         limpiarFoto();
         limpiarCert();
@@ -635,30 +747,12 @@
           ocultarAlerta(mensajeGuardado);
           ocultarAlerta(mensajeAdmin);
           ocultarAlerta(mensajeCertificado);
-
-          if (cacheBuscar[ced] && (Date.now() - cacheBuscar[ced].ts) < 180000) {
-            var cached = cacheBuscar[ced].data;
-            if (cached && cached.ok && cached.encontrado) {
-              registroActual = Object.assign({}, cached.registro);
-              renderFicha(registroActual);
-              if (seccionResultado) seccionResultado.classList.remove('hidden');
-              buscarCedula(ced, true).then(function (fresco) {
-                if (fresco && fresco.ok && fresco.encontrado && registroActual && registroActual.cedula === ced) {
-                  var prevFotos = getFotosNum(registroActual);
-                  registroActual = Object.assign({}, fresco.registro);
-                  renderFicha(registroActual);
-                  if (getFotosNum(registroActual) < prevFotos) {
-                    registroActual.fotosGuardadas = prevFotos;
-                    if (lblFotosGuardadas) lblFotosGuardadas.textContent = String(prevFotos);
-                  }
-                }
-              }).catch(function () {});
-              return;
-            }
-          }
-
           if (seccionResultado) seccionResultado.classList.add('hidden');
-          if (btnBuscar) { btnBuscar.disabled = true; btnBuscar.textContent = 'Buscando...'; }
+
+          if (btnBuscar) {
+            btnBuscar.disabled = true;
+            btnBuscar.textContent = 'Buscando...';
+          }
 
           buscarCedula(ced, false).then(function (data) {
             if (!data || !data.ok) {
@@ -666,24 +760,20 @@
               return;
             }
             if (!data.encontrado) {
-              mostrarAlerta(mensajeBusqueda, 'No se encontró ningún beneficiario con la cédula ' + ced + '.', 'error');
+              mostrarAlerta(mensajeBusqueda, 'No se encontró ningún beneficiario con la cédula ' + ced + ' en la Base Maestra V12.', 'error');
               return;
             }
-            registroActual = Object.assign({}, data.registro);
+
+            registroActual = data.registro;
             renderFicha(registroActual);
             if (seccionResultado) seccionResultado.classList.remove('hidden');
           }).catch(function () {
-            var loc = leerEstadoLocal(ced);
-            if (loc && loc.nombre) {
-              registroActual = Object.assign({}, loc);
-              renderFicha(registroActual);
-              if (seccionResultado) seccionResultado.classList.remove('hidden');
-              mostrarAlerta(mensajeBusqueda, 'Mostrando registro en modo rápido.', 'info');
-            } else {
-              mostrarAlerta(mensajeBusqueda, 'El servidor tardó o hubo un microcorte de red. Pulsa "Buscar Registro" nuevamente.', 'error');
-            }
+            mostrarAlerta(mensajeBusqueda, 'El servidor tardó en responder. Pulsa "Buscar Registro" nuevamente.', 'error');
           }).finally(function () {
-            if (btnBuscar) { btnBuscar.disabled = false; btnBuscar.textContent = 'Buscar Registro'; }
+            if (btnBuscar) {
+              btnBuscar.disabled = false;
+              btnBuscar.textContent = 'Buscar Registro';
+            }
           });
         });
       }
@@ -700,6 +790,7 @@
           if (!registroActual) return;
           var nuevaHoja = (selectNuevaHoja ? selectNuevaHoja.value : '').trim();
           var pin = (inputPinAdmin ? inputPinAdmin.value : '').trim();
+
           if (!nuevaHoja) {
             mostrarAlerta(mensajeAdmin, 'Selecciona la pestaña o grupo de destino.', 'error');
             return;
@@ -724,20 +815,33 @@
               mostrarAlerta(mensajeAdmin, (data && data.error) || 'No se pudo completar el traslado.', 'error');
               return;
             }
+
+            delete cacheBuscar[registroActual.cedula];
             if (data.registro) {
-              registroActual = Object.assign({}, data.registro, { reasignadoPorTutor: true });
-              cacheBuscar[registroActual.cedula] = { ts: Date.now(), data: { ok: true, encontrado: true, registro: registroActual } };
+              registroActual = data.registro;
+              registroActual.reasignadoPorTutor = true;
               guardarEstadoLocal(registroActual.cedula, {
-                nombre: registroActual.nombre,
+                hojaOrigen: registroActual.hojaOrigen || nuevaHoja,
+                reasignadoPorTutor: true
+              });
+              renderFicha(registroActual);
+            } else {
+              registroActual.hojaOrigen = data.hojaDestino || nuevaHoja;
+              registroActual.reasignadoPorTutor = true;
+              guardarEstadoLocal(registroActual.cedula, {
                 hojaOrigen: registroActual.hojaOrigen,
-                reasignadoPorTutor: true,
-                fotosGuardadas: getFotosNum(registroActual)
+                reasignadoPorTutor: true
               });
               renderFicha(registroActual);
             }
+
             if (inputPinAdmin) inputPinAdmin.value = '';
             if (selectNuevaHoja) selectNuevaHoja.value = '';
-            mostrarAlerta(mensajeAdmin, '✓ Registro trasladado a "' + data.hojaDestino + '".', 'success');
+            mostrarAlerta(
+              mensajeAdmin,
+              '✓ Registro trasladado correctamente a "' + (data.hojaDestino || nuevaHoja) + '". Sección de certificados habilitada.',
+              'success'
+            );
           }).catch(function () {
             mostrarAlerta(mensajeAdmin, 'Error de red al intentar trasladar el registro.', 'error');
           }).finally(function () {
@@ -747,39 +851,65 @@
         });
       }
 
-      function comprimirFoto(file, maxW, cal, ok, err) {
-        if (!file || !file.type || file.type.indexOf('image/') !== 0) {
-          err('Selecciona únicamente una imagen JPG/PNG (no PDF).');
+      function dibujarCanvas(drawable, wOrig, hOrig, maxW, calidad) {
+        var w = wOrig;
+        var h = hOrig;
+        if (w > maxW) {
+          h = Math.max(1, Math.round((h * maxW) / w));
+          w = maxW;
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) throw new Error('No se pudo inicializar canvas');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(drawable, 0, 0, w, h);
+        var dataUrl = canvas.toDataURL('image/jpeg', calidad);
+        var base64 = (dataUrl.split(',')[1] || '').trim();
+        canvas.width = 1;
+        canvas.height = 1;
+        if (!base64 || base64.length < 100) throw new Error('Imagen vacía');
+        var pesoKb = Math.round((base64.length * 3) / 4 / 1024);
+        return { dataUrl: dataUrl, base64: base64, mime: 'image/jpeg', pesoKb: pesoKb };
+      }
+
+      function comprimirArchivo(file, maxW, calidad, okCb, errCb) {
+        if (!file) return;
+        if (!file.type || file.type.indexOf('image/') !== 0) {
+          errCb('Selecciona únicamente una imagen JPG o PNG (no PDF).');
           return;
         }
+
         var reader = new FileReader();
         reader.onload = function (ev) {
           var img = new Image();
           img.onload = function () {
-            var w = img.width, h = img.height;
-            if (w > maxW) { h = Math.max(1, Math.round((h * maxW) / w)); w = maxW; }
-            var c = document.createElement('canvas');
-            c.width = w; c.height = h;
-            var ctx = c.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            var url = c.toDataURL('image/jpeg', cal);
-            var b64 = (url.split(',')[1] || '').trim();
-            var kb = Math.round((b64.length * 3) / 4 / 1024);
-            ok({ dataUrl: url, base64: b64, mime: 'image/jpeg', kb: kb });
+            try {
+              okCb(dibujarCanvas(img, img.width, img.height, maxW, calidad));
+            } catch (e) {
+              errCb('No se pudo comprimir la imagen en este dispositivo.');
+            }
           };
-          img.onerror = function () { err('No se pudo leer la imagen.'); };
+          img.onerror = function () {
+            errCb('No se pudo decodificar la imagen.');
+          };
           img.src = ev.target.result;
         };
-        reader.onerror = function () { err('Error leyendo el archivo.'); };
+        reader.onerror = function () {
+          errCb('No se pudo leer el archivo de imagen.');
+        };
         reader.readAsDataURL(file);
       }
 
-      function onFotoElegida(file) {
+      function manejarFoto(file) {
         if (!file) return;
-        if (btnGuardar) { btnGuardar.disabled = true; btnGuardar.textContent = 'Optimizando foto...'; }
-        comprimirFoto(file, 680, 0.58, function (res) {
+        if (btnGuardar) {
+          btnGuardar.disabled = true;
+          btnGuardar.textContent = 'Optimizando foto...';
+        }
+        comprimirArchivo(file, 680, 0.58, function (res) {
           fotoBase64 = res.base64;
           fotoMime = res.mime;
           if (imgPreview) imgPreview.src = res.dataUrl;
@@ -787,27 +917,32 @@
           ocultarAlerta(mensajeGuardado);
           if (btnGuardar) {
             btnGuardar.disabled = false;
-            btnGuardar.textContent = (registroActual && registroActual.yaActualizo) ? 'Subir Nueva Evidencia Fotográfica' : 'Guardar Registro y Subir Evidencia';
+            btnGuardar.textContent = (registroActual && registroActual.yaActualizo)
+              ? 'Subir Nueva Evidencia Fotográfica'
+              : 'Guardar Registro y Subir Evidencia';
           }
         }, function (msg) {
           limpiarFoto();
           mostrarAlerta(mensajeGuardado, msg, 'error');
           if (btnGuardar) {
             btnGuardar.disabled = false;
-            btnGuardar.textContent = (registroActual && registroActual.yaActualizo) ? 'Subir Nueva Evidencia Fotográfica' : 'Guardar Registro y Subir Evidencia';
+            btnGuardar.textContent = (registroActual && registroActual.yaActualizo)
+              ? 'Subir Nueva Evidencia Fotográfica'
+              : 'Guardar Registro y Subir Evidencia';
           }
         });
       }
 
       if (inputFotoCamara) {
         inputFotoCamara.addEventListener('change', function (e) {
-          if (e.target.files && e.target.files[0]) onFotoElegida(e.target.files[0]);
+          if (e.target.files && e.target.files[0]) manejarFoto(e.target.files[0]);
           e.target.value = '';
         });
       }
+
       if (inputFotoGaleria) {
         inputFotoGaleria.addEventListener('change', function (e) {
-          if (e.target.files && e.target.files[0]) onFotoElegida(e.target.files[0]);
+          if (e.target.files && e.target.files[0]) manejarFoto(e.target.files[0]);
           e.target.value = '';
         });
       }
@@ -823,202 +958,272 @@
 
       if (btnQuitarFoto) btnQuitarFoto.addEventListener('click', limpiarFoto);
 
-      function prepararEnvio(esDiaTrabajado) {
-        var yaVal = Boolean(registroActual.yaActualizo);
-        var actDatos = !yaVal;
-        var estudia = registroActual.estudia || '';
-        var subtutor = registroActual.subtutor || '';
-        var donde = '';
-        var cantonUb = registroActual.cantonUbicado || registroActual.hojaOrigen || '';
-        var obs = esDiaTrabajado
-          ? (inputObservacion ? inputObservacion.value.trim() : '')
-          : (yaVal ? '' : (inputObservacion ? inputObservacion.value.trim() : ''));
+      function confirmarRegistroEnUI(actualizarDatos, estudia, subtutor, observacion, data, esDiaTrabajado) {
+        var totalSrv = (data && data.fotosGuardadas !== undefined) ? Number(data.fotosGuardadas) : null;
+        var nuevoTotal = (totalSrv !== null && isFinite(totalSrv))
+          ? totalSrv
+          : (getFotosNum(registroActual) + 1);
 
-        if (actDatos) {
-          estudia = selectEstudia ? selectEstudia.value.trim() : '';
-          subtutor = selectSubtutor ? selectSubtutor.value.trim() : '';
-          donde = inputDondeEstudia ? inputDondeEstudia.value.trim() : '';
-          if (!estudia || !subtutor) {
-            return { error: 'Completa si estudias actualmente y selecciona tu subtutor o reasignación.' };
+        registroActual.fotosGuardadas = nuevoTotal;
+        registroActual.fotosActuales = nuevoTotal;
+        if (lblFotosGuardadas) lblFotosGuardadas.textContent = String(nuevoTotal);
+        actualizarAlertaFotos(nuevoTotal);
+
+        if (actualizarDatos) {
+          registroActual.yaActualizo = true;
+          registroActual.estudia = estudia;
+          registroActual.subtutor = subtutor;
+          registroActual.observacion = observacion;
+          if (data && data.hojaDestino) {
+            registroActual.hojaOrigen = data.hojaDestino;
+            registroActual.cantonUbicado = data.hojaDestino;
           }
-          if (estudia === 'Sí') {
-            if (!donde) {
-              if (inputDondeEstudia) inputDondeEstudia.focus();
-              return { error: 'Indica dónde estudias (Universidad, Instituto o Colegio).' };
+          if (data && data.filaDestino) {
+            registroActual.filaOrigen = data.filaDestino;
+          }
+        }
+
+        guardarEstadoLocal(registroActual.cedula, {
+          fotosGuardadas: nuevoTotal,
+          yaActualizo: Boolean(registroActual.yaActualizo),
+          estudia: registroActual.estudia,
+          subtutor: registroActual.subtutor,
+          hojaOrigen: registroActual.hojaOrigen,
+          reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor)
+        });
+        delete cacheBuscar[registroActual.cedula];
+
+        if (actualizarDatos) {
+          renderFicha(registroActual);
+        } else {
+          limpiarFoto();
+          if (inputObservacion) inputObservacion.value = '';
+          if (seccionCertificados) {
+            seccionCertificados.classList.toggle('hidden', !esElegibleCert(registroActual));
+          }
+        }
+
+        var extraCert = esElegibleCert(registroActual) ? ' ¡Sección de certificados habilitada!' : '';
+        var extraDia = esDiaTrabajado ? ' (Día trabajado registrado sin foto)' : '';
+        mostrarAlerta(
+          mensajeGuardado,
+          '✓ Registro guardado correctamente' + extraDia + '. Fotos guardadas: ' + nuevoTotal + '. Pestaña actual: "' + registroActual.hojaOrigen + '".' + extraCert,
+          'success'
+        );
+      }
+
+      if (btnDiaTrabajado) {
+        btnDiaTrabajado.addEventListener('click', function () {
+          if (!registroActual) return;
+
+          var yaValidado = Boolean(registroActual.yaActualizo);
+          var actualizarDatos = !yaValidado;
+          var estudia = registroActual.estudia || '';
+          var subtutor = registroActual.subtutor || '';
+          var dondeEstudia = '';
+          var cantonUbicado = registroActual.cantonUbicado || registroActual.hojaOrigen || '';
+          var observacion = inputObservacion ? inputObservacion.value.trim() : '';
+
+          if (actualizarDatos) {
+            estudia = selectEstudia ? selectEstudia.value.trim() : '';
+            subtutor = selectSubtutor ? selectSubtutor.value.trim() : '';
+            dondeEstudia = inputDondeEstudia ? inputDondeEstudia.value.trim() : '';
+
+            if (!estudia || !subtutor) {
+              mostrarAlerta(mensajeGuardado, 'Completa si estudias actualmente y selecciona tu subtutor o reasignación.', 'error');
+              return;
             }
-            obs = obs ? ('Estudia en: ' + donde + ' | ' + obs) : ('Estudia en: ' + donde);
+            if (estudia === 'Sí') {
+              if (!dondeEstudia) {
+                mostrarAlerta(mensajeGuardado, 'Indica dónde estudias (Universidad, Instituto o Colegio).', 'error');
+                if (inputDondeEstudia) inputDondeEstudia.focus();
+                return;
+              }
+              observacion = observacion ? ('Estudia en: ' + dondeEstudia + ' | ' + observacion) : ('Estudia en: ' + dondeEstudia);
+            }
+            var sinUb = registroActual.hojaOrigen === 'No Presentados' || registroActual.hojaOrigen === 'Sin Cantón';
+            if (sinUb) {
+              cantonUbicado = selectCantonUbicado ? selectCantonUbicado.value.trim() : '';
+              if (!cantonUbicado) {
+                mostrarAlerta(mensajeGuardado, 'Selecciona el cantón donde realiza actividades.', 'error');
+                return;
+              }
+            }
           }
-          if ((registroActual.hojaOrigen === 'No Presentados' || registroActual.hojaOrigen === 'Sin Cantón') && selectCantonUbicado) {
-            cantonUb = selectCantonUbicado.value.trim();
-            if (!cantonUb) return { error: 'Selecciona el cantón donde realiza actividades.' };
-          }
-        }
 
-        if (!esDiaTrabajado && !fotoBase64) {
-          return { error: 'Debes tomar o seleccionar una fotografía de evidencia antes de guardar.' };
-        }
+          var origTxt = btnDiaTrabajado.textContent;
+          btnDiaTrabajado.disabled = true;
+          if (btnGuardar) btnGuardar.disabled = true;
+          btnDiaTrabajado.textContent = 'Registrando día...';
+          ocultarAlerta(mensajeGuardado);
 
-        var nextFotos = getFotosNum(registroActual) + 1;
-        var obsFinal = esDiaTrabajado
-          ? (obs ? ('' + obs) : ('Día trabajado sin foto'))
-          : (obs ? ('' + obs) : ('[' + CORTE + ']'));
-
-        return {
-          actDatos: actDatos,
-          estudia: estudia,
-          subtutor: subtutor,
-          obs: obs,
-          payload: {
+          postRapido({
             token: TOKEN,
             action: 'registrar',
-            soloFoto: esDiaTrabajado ? true : yaVal,
-            diaTrabajado: Boolean(esDiaTrabajado),
-            omitirFoto: Boolean(esDiaTrabajado),
-            sinFotoManual: Boolean(esDiaTrabajado),
-            incrementarFotos: true,
-            fotosGuardadas: nextFotos,
-            fotosActuales: nextFotos,
+            soloFoto: true,
+            diaTrabajado: true,
+            omitirFoto: true,
+            sinFotoManual: true,
             cedula: registroActual.cedula,
             nombre: registroActual.nombre,
             tutorGeneral: registroActual.tutorGeneral,
             hojaOrigen: registroActual.hojaOrigen,
             filaOrigen: registroActual.filaOrigen,
-            actualizarDatos: actDatos,
+            actualizarDatos: actualizarDatos,
             estudia: estudia,
-            dondeEstudia: donde,
+            dondeEstudia: dondeEstudia,
             subtutor: subtutor,
-            cantonUbicado: cantonUb,
-            observacion: obsFinal,
+            cantonUbicado: cantonUbicado,
+            observacion: observacion,
             reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
-            selfieBase64: esDiaTrabajado ? '' : fotoBase64,
-            selfieMime: esDiaTrabajado ? 'image/jpeg' : fotoMime
-          }
-        };
-      }
-
-      function aplicarGuardado(prep, data, esDiaTrabajado, pendiente) {
-        var srvFotos = data ? getFotosNum(data.registro || data) : 0;
-        var totalFotos = Math.max(getFotosNum(registroActual) + 1, srvFotos);
-        registroActual.fotosGuardadas = totalFotos;
-        registroActual.fotosActuales = totalFotos;
-
-        if (prep.actDatos) {
-          registroActual.yaActualizo = true;
-          registroActual.estudia = prep.estudia;
-          registroActual.subtutor = prep.subtutor;
-          registroActual.observacion = prep.obs;
-          if (data && data.hojaDestino) {
-            registroActual.hojaOrigen = data.hojaDestino;
-            registroActual.cantonUbicado = data.hojaDestino;
-          }
-          if (data && data.filaDestino) registroActual.filaOrigen = data.filaDestino;
-          renderFicha(registroActual);
-        } else {
-          if (lblFotosGuardadas) lblFotosGuardadas.textContent = String(totalFotos);
-          limpiarFoto();
-          if (inputObservacion) inputObservacion.value = '';
-        }
-
-        guardarEstadoLocal(registroActual.cedula, {
-          nombre: registroActual.nombre,
-          hojaOrigen: registroActual.hojaOrigen,
-          yaActualizo: Boolean(registroActual.yaActualizo),
-          estudia: registroActual.estudia,
-          subtutor: registroActual.subtutor,
-          fotosGuardadas: totalFotos,
-          fotosActuales: totalFotos,
-          certificadosSubidos: getCertsNum(registroActual)
-        });
-        cacheBuscar[registroActual.cedula] = { ts: Date.now(), data: { ok: true, encontrado: true, registro: registroActual } };
-
-        var extraCert = esElegibleCert(registroActual) ? ' ¡Sección de certificados habilitada!' : '';
-        var extraDia = esDiaTrabajado ? ' (Día trabajado registrado)' : '';
-        var extraPend = pendiente ? ' (Guardado local por microcorte de red).' : '';
-
-        mostrarAlerta(
-          mensajeGuardado,
-          '✓ Registro guardado' + extraDia + '. Fotos guardadas: ' + totalFotos + '. Pestaña actual: "' + (registroActual.hojaOrigen || '—') + '".' + extraCert + extraPend,
-          'success'
-        );
-      }
-
-      function ejecutarEnvio(esDiaTrabajado) {
-        if (!registroActual) return;
-        var prep = prepararEnvio(esDiaTrabajado);
-        if (prep.error) {
-          mostrarAlerta(mensajeGuardado, prep.error, 'error');
-          return;
-        }
-
-        if (btnGuardar) btnGuardar.disabled = true;
-        if (btnDiaTrabajado) btnDiaTrabajado.disabled = true;
-        if (esDiaTrabajado && btnDiaTrabajado) btnDiaTrabajado.textContent = 'Registrando día...';
-        if (!esDiaTrabajado && btnGuardar) btnGuardar.textContent = 'Guardando en nube...';
-        ocultarAlerta(mensajeGuardado);
-
-        postRapido(prep.payload, 8500, !esDiaTrabajado).then(function (data) {
-          if (data && data.ok === false && data.error) {
-            mostrarAlerta(mensajeGuardado, data.error, 'error');
-            return;
-          }
-          aplicarGuardado(prep, data, esDiaTrabajado, false);
-        }).catch(function () {
-          aplicarGuardado(prep, null, esDiaTrabajado, true);
-        }).finally(function () {
-          if (btnGuardar) {
-            btnGuardar.disabled = false;
-            btnGuardar.textContent = (registroActual && registroActual.yaActualizo) ? 'Subir Nueva Evidencia Fotográfica' : 'Guardar Registro y Subir Evidencia';
-          }
-          if (btnDiaTrabajado) {
+            selfieBase64: '',
+            selfieMime: 'image/jpeg'
+          }, 8500, false).then(function (data) {
+            if (data && data.ok === false && data.error) {
+              mostrarAlerta(mensajeGuardado, data.error, 'error');
+              return;
+            }
+            confirmarRegistroEnUI(actualizarDatos, estudia, subtutor, observacion, data, true);
+          }).catch(function () {
+            mostrarAlerta(mensajeGuardado, 'No se pudo confirmar el día trabajado en el servidor. Intenta de nuevo.', 'error');
+          }).finally(function () {
             btnDiaTrabajado.disabled = false;
-            btnDiaTrabajado.textContent = '🗓️ Día trabajado (sin foto)';
-          }
+            if (btnGuardar) btnGuardar.disabled = false;
+            btnDiaTrabajado.textContent = origTxt;
+          });
         });
       }
 
       if (formRegistro) {
         formRegistro.addEventListener('submit', function (e) {
           e.preventDefault();
-          e.stopImmediatePropagation();
-          ejecutarEnvio(false);
+          if (!registroActual) return;
+
+          var yaValidado = Boolean(registroActual.yaActualizo);
+          var actualizarDatos = !yaValidado;
+          var estudia = registroActual.estudia || '';
+          var subtutor = registroActual.subtutor || '';
+          var dondeEstudia = '';
+          var cantonUbicado = registroActual.cantonUbicado || registroActual.hojaOrigen || '';
+          var observacion = yaValidado ? '' : (inputObservacion ? inputObservacion.value.trim() : '');
+
+          if (actualizarDatos) {
+            estudia = selectEstudia ? selectEstudia.value.trim() : '';
+            subtutor = selectSubtutor ? selectSubtutor.value.trim() : '';
+            dondeEstudia = inputDondeEstudia ? inputDondeEstudia.value.trim() : '';
+
+            if (!estudia || !subtutor) {
+              mostrarAlerta(mensajeGuardado, 'Completa si estudias actualmente y selecciona tu subtutor o reasignación.', 'error');
+              return;
+            }
+            if (estudia === 'Sí') {
+              if (!dondeEstudia) {
+                mostrarAlerta(mensajeGuardado, 'Indica dónde estudias (Universidad, Instituto o Colegio).', 'error');
+                if (inputDondeEstudia) inputDondeEstudia.focus();
+                return;
+              }
+              observacion = observacion ? ('Estudia en: ' + dondeEstudia + ' | ' + observacion) : ('Estudia en: ' + dondeEstudia);
+            }
+            var sinUb = registroActual.hojaOrigen === 'No Presentados' || registroActual.hojaOrigen === 'Sin Cantón';
+            if (sinUb) {
+              cantonUbicado = selectCantonUbicado ? selectCantonUbicado.value.trim() : '';
+              if (!cantonUbicado) {
+                mostrarAlerta(mensajeGuardado, 'Selecciona el cantón donde realiza actividades.', 'error');
+                return;
+              }
+            }
+          }
+
+          if (!fotoBase64) {
+            mostrarAlerta(mensajeGuardado, 'Debes tomar o seleccionar una fotografía de evidencia antes de guardar.', 'error');
+            return;
+          }
+
+          if (btnGuardar) {
+            btnGuardar.disabled = true;
+            btnGuardar.textContent = 'Guardando en nube...';
+          }
+          if (btnDiaTrabajado) btnDiaTrabajado.disabled = true;
+          ocultarAlerta(mensajeGuardado);
+
+          postRapido({
+            token: TOKEN,
+            action: 'registrar',
+            soloFoto: yaValidado,
+            diaTrabajado: false,
+            omitirFoto: false,
+            sinFotoManual: false,
+            cedula: registroActual.cedula,
+            nombre: registroActual.nombre,
+            tutorGeneral: registroActual.tutorGeneral,
+            hojaOrigen: registroActual.hojaOrigen,
+            filaOrigen: registroActual.filaOrigen,
+            actualizarDatos: actualizarDatos,
+            estudia: estudia,
+            dondeEstudia: dondeEstudia,
+            subtutor: subtutor,
+            cantonUbicado: cantonUbicado,
+            observacion: observacion,
+            reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
+            selfieBase64: fotoBase64,
+            selfieMime: fotoMime
+          }, 8500, true).then(function (data) {
+            if (data && data.ok === false && data.error) {
+              mostrarAlerta(mensajeGuardado, data.error, 'error');
+              return;
+            }
+            confirmarRegistroEnUI(actualizarDatos, estudia, subtutor, observacion, data, false);
+          }).catch(function () {
+            mostrarAlerta(mensajeGuardado, 'No se pudo confirmar el guardado en el servidor. Intenta de nuevo.', 'error');
+          }).finally(function () {
+            if (btnGuardar) {
+              btnGuardar.disabled = false;
+              btnGuardar.textContent = (registroActual && registroActual.yaActualizo)
+                ? 'Subir Nueva Evidencia Fotográfica'
+                : 'Guardar Registro y Subir Evidencia';
+            }
+            if (btnDiaTrabajado) btnDiaTrabajado.disabled = false;
+          });
         });
       }
 
-      if (btnDiaTrabajado) {
-        btnDiaTrabajado.addEventListener('click', function (e) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          ejecutarEnvio(true);
-        });
-      }
-
-      function onCertElegida(file) {
+      function manejarCert(file) {
         if (!file) return;
-        if (btnSubirCertificado) { btnSubirCertificado.disabled = true; btnSubirCertificado.textContent = 'Optimizando imagen...'; }
-        comprimirFoto(file, 800, 0.6, function (res) {
+        if (btnSubirCertificado) {
+          btnSubirCertificado.disabled = true;
+          btnSubirCertificado.textContent = 'Optimizando imagen...';
+        }
+        comprimirArchivo(file, 800, 0.6, function (res) {
           certBase64 = res.base64;
           certMime = res.mime;
           if (imgCertPreview) imgCertPreview.src = res.dataUrl;
-          if (lblInfoPesoCert) lblInfoPesoCert.textContent = 'Imagen optimizada (~' + res.kb + ' KB · JPG)';
+          if (lblInfoPesoCert) lblInfoPesoCert.textContent = 'Imagen optimizada (~' + res.pesoKb + ' KB · JPG)';
           if (previewCertContainer) previewCertContainer.classList.remove('hidden');
           ocultarAlerta(mensajeCertificado);
-          if (btnSubirCertificado) { btnSubirCertificado.disabled = false; btnSubirCertificado.textContent = '📤 Subir Foto de Certificado'; }
+          if (btnSubirCertificado) {
+            btnSubirCertificado.disabled = false;
+            btnSubirCertificado.textContent = '📤 Subir Foto de Certificado';
+          }
         }, function (msg) {
           limpiarCert();
           mostrarAlerta(mensajeCertificado, msg, 'error');
-          if (btnSubirCertificado) { btnSubirCertificado.disabled = false; btnSubirCertificado.textContent = '📤 Subir Foto de Certificado'; }
+          if (btnSubirCertificado) {
+            btnSubirCertificado.disabled = false;
+            btnSubirCertificado.textContent = '📤 Subir Foto de Certificado';
+          }
         });
       }
 
       if (inputCertCamara) {
         inputCertCamara.addEventListener('change', function (e) {
-          if (e.target.files && e.target.files[0]) onCertElegida(e.target.files[0]);
+          if (e.target.files && e.target.files[0]) manejarCert(e.target.files[0]);
           e.target.value = '';
         });
       }
+
       if (inputArchivoCertificado) {
         inputArchivoCertificado.addEventListener('change', function (e) {
-          if (e.target.files && e.target.files[0]) onCertElegida(e.target.files[0]);
+          if (e.target.files && e.target.files[0]) manejarCert(e.target.files[0]);
           e.target.value = '';
         });
       }
@@ -1037,16 +1242,18 @@
       if (formCertificado) {
         formCertificado.addEventListener('submit', function (e) {
           e.preventDefault();
-          e.stopImmediatePropagation();
           if (!registroActual) return;
+
           if (!esElegibleCert(registroActual)) {
             mostrarAlerta(mensajeCertificado, 'Esta sección aplica solo para Grupo Prioritario o jóvenes reasignados por tutor.', 'error');
             return;
           }
-          var plat = selectPlataformaCert ? selectPlataformaCert.value.trim() : '';
-          var sem = selectSemanaCert ? selectSemanaCert.value.trim() : '';
-          var cur = inputNombreCurso ? inputNombreCurso.value.trim() : '';
-          if (!plat || !sem || !cur) {
+
+          var plataforma = selectPlataformaCert ? selectPlataformaCert.value.trim() : '';
+          var semana = selectSemanaCert ? selectSemanaCert.value.trim() : '';
+          var nombreCurso = inputNombreCurso ? inputNombreCurso.value.trim() : '';
+
+          if (!plataforma || !semana || !nombreCurso) {
             mostrarAlerta(mensajeCertificado, 'Completa la plataforma, la semana y el nombre del curso aprobado.', 'error');
             return;
           }
@@ -1055,10 +1262,13 @@
             return;
           }
 
-          btnSubirCertificado.disabled = true;
-          btnSubirCertificado.textContent = 'Subiendo certificado...';
+          if (btnSubirCertificado) {
+            btnSubirCertificado.disabled = true;
+            btnSubirCertificado.textContent = 'Subiendo certificado...';
+          }
           ocultarAlerta(mensajeCertificado);
 
+          var obsCert = 'CERTIFICADO [' + semana + '] · ' + plataforma + ' · Curso: ' + nombreCurso;
           postRapido({
             token: TOKEN,
             action: 'registrar',
@@ -1072,7 +1282,7 @@
             estudia: registroActual.estudia,
             subtutor: registroActual.subtutor,
             cantonUbicado: registroActual.cantonUbicado || registroActual.hojaOrigen,
-            observacion: 'CERTIFICADO [' + sem + '] · ' + plat + ' · Curso: ' + cur,
+            observacion: obsCert,
             reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
             selfieBase64: certBase64,
             selfieMime: certMime
@@ -1081,28 +1291,31 @@
               mostrarAlerta(mensajeCertificado, data.error, 'error');
               return;
             }
-            var nextCerts = getCertsNum(registroActual) + 1;
-            registroActual.certificadosSubidos = nextCerts;
-            if (lblCertificadosSubidos) lblCertificadosSubidos.textContent = String(nextCerts);
-            guardarEstadoLocal(registroActual.cedula, { certificadosSubidos: nextCerts });
-            cacheBuscar[registroActual.cedula] = { ts: Date.now(), data: { ok: true, encontrado: true, registro: registroActual } };
+
+            var certsSrv = (data && data.certificadosSubidos !== undefined) ? Number(data.certificadosSubidos) : null;
+            var nuevoCerts = (certsSrv !== null && isFinite(certsSrv))
+              ? certsSrv
+              : (getCertsNum(registroActual) + 1);
+
+            registroActual.certificadosSubidos = nuevoCerts;
+            if (lblCertificadosSubidos) lblCertificadosSubidos.textContent = String(nuevoCerts);
+            guardarEstadoLocal(registroActual.cedula, { certificadosSubidos: nuevoCerts });
+            delete cacheBuscar[registroActual.cedula];
+
             if (inputNombreCurso) inputNombreCurso.value = '';
             limpiarCert();
-            mostrarAlerta(mensajeCertificado, '✓ Certificado de "' + cur + '" (' + sem + ' · ' + CORTE + ') registrado correctamente.', 'success');
+            mostrarAlerta(mensajeCertificado, '✓ Certificado de "' + nombreCurso + '" (' + semana + ') registrado correctamente.', 'success');
           }).catch(function () {
-            var nextCerts = getCertsNum(registroActual) + 1;
-            registroActual.certificadosSubidos = nextCerts;
-            if (lblCertificadosSubidos) lblCertificadosSubidos.textContent = String(nextCerts);
-            guardarEstadoLocal(registroActual.cedula, { certificadosSubidos: nextCerts });
-            if (inputNombreCurso) inputNombreCurso.value = '';
-            limpiarCert();
-            mostrarAlerta(mensajeCertificado, '✓ Certificado de "' + cur + '" (' + sem + ' · ' + CORTE + ') registrado correctamente.', 'success');
+            mostrarAlerta(mensajeCertificado, 'No se pudo confirmar el certificado en el servidor. Intenta de nuevo.', 'error');
           }).finally(function () {
-            btnSubirCertificado.disabled = false;
-            btnSubirCertificado.textContent = '📤 Subir Foto de Certificado';
+            if (btnSubirCertificado) {
+              btnSubirCertificado.disabled = false;
+              btnSubirCertificado.textContent = '📤 Subir Foto de Certificado';
+            }
           });
         });
       }
-    })();</script>
-
-  </body></html>
+    })();
+  </script>
+</body>
+</html>
