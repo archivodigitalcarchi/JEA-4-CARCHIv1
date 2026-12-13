@@ -88,11 +88,7 @@
           <div class="dato-box">
             <span class="dato-label">Fotos Guardadas</span>
             <strong id="lblFotosGuardadas">0</strong></div>
-          <div class="dato-box" id="boxFotosRealizadasCorte12">
-            <span class="dato-label">Fotos Realizadas · Corte al 12 (Base Maestra)</span>
-            <strong id="lblFotosRealizadasCorte12">—</strong>
-          </div>
-          <div class="dato-box">
+<div class="dato-box">
             <span class="dato-label">Certificados Subidos</span>
             <strong id="lblCertificadosSubidos">0</strong></div></div>
 
@@ -412,7 +408,7 @@
 
       function leerEstadoLocal(ced) {
         try {
-          var raw = localStorage.getItem('jea4_corte12_reg_' + ced);
+          var raw = localStorage.getItem('jea4_reg_' + ced);
           return raw ? JSON.parse(raw) : null;
         } catch (e) {
           return null;
@@ -424,7 +420,7 @@
         try {
           var prev = leerEstadoLocal(ced) || {};
           var merged = Object.assign({}, prev, obj, { ts: Date.now() });
-          localStorage.setItem('jea4_corte12_reg_' + ced, JSON.stringify(merged));
+          localStorage.setItem('jea4_reg_' + ced, JSON.stringify(merged));
         } catch (e) {}
       }
 
@@ -500,7 +496,7 @@
         if (!forzar && cacheBuscar[ced] && (Date.now() - cacheBuscar[ced].ts) < 180000) {
           return Promise.resolve(cacheBuscar[ced].data);
         }
-        var url = API_ENDPOINT + '?action=buscar&cedula=' + encodeURIComponent(ced) + '&corte=12&_t=' + Date.now();
+        var url = API_ENDPOINT + '?action=buscar&cedula=' + encodeURIComponent(ced) + '&_t=' + Date.now();
         function run(n) {
           if (n === 2 && btnBuscar) btnBuscar.textContent = 'Acelerando...';
           if (n === 3 && btnBuscar) btnBuscar.textContent = 'Reintentando...';
@@ -595,7 +591,7 @@
           if (selectSubtutor) selectSubtutor.required = false;
           toggleCampoDondeEstudia('No');
           if (subtituloFormulario) {
-            subtituloFormulario.textContent = 'Datos base confirmados (' + CORTE + '). Sube aquí tu nueva fotografía de asistencia o registra un día trabajado.';
+            subtituloFormulario.textContent = 'Datos base confirmados. Sube aquí tu nueva fotografía de asistencia o registra un día trabajado.';
           }
           if (btnGuardar) btnGuardar.textContent = 'Subir Nueva Evidencia Fotográfica';
         } else {
@@ -608,7 +604,7 @@
           if (selectSubtutor) { selectSubtutor.required = true; selectSubtutor.value = ''; }
           toggleCampoDondeEstudia('');
           if (subtituloFormulario) {
-            subtituloFormulario.textContent = 'Confirma si estudias actualmente (' + CORTE + '), verifica tu subtutor y adjunta tu fotografía de asistencia.';
+            subtituloFormulario.textContent = 'Confirma si estudias actualmente, verifica tu subtutor y adjunta tu fotografía de asistencia.';
           }
           if (btnGuardar) btnGuardar.textContent = 'Guardar Registro y Subir Evidencia';
         }
@@ -670,7 +666,7 @@
               return;
             }
             if (!data.encontrado) {
-              mostrarAlerta(mensajeBusqueda, 'No se encontró ningún beneficiario con la cédula ' + ced + ' (' + CORTE + ').', 'error');
+              mostrarAlerta(mensajeBusqueda, 'No se encontró ningún beneficiario con la cédula ' + ced + '.', 'error');
               return;
             }
             registroActual = Object.assign({}, data.registro);
@@ -682,7 +678,7 @@
               registroActual = Object.assign({}, loc);
               renderFicha(registroActual);
               if (seccionResultado) seccionResultado.classList.remove('hidden');
-              mostrarAlerta(mensajeBusqueda, 'Mostrando registro en modo rápido (' + CORTE + ').', 'info');
+              mostrarAlerta(mensajeBusqueda, 'Mostrando registro en modo rápido.', 'info');
             } else {
               mostrarAlerta(mensajeBusqueda, 'El servidor tardó o hubo un microcorte de red. Pulsa "Buscar Registro" nuevamente.', 'error');
             }
@@ -741,7 +737,7 @@
             }
             if (inputPinAdmin) inputPinAdmin.value = '';
             if (selectNuevaHoja) selectNuevaHoja.value = '';
-            mostrarAlerta(mensajeAdmin, '✓ Registro trasladado a "' + data.hojaDestino + '" (' + CORTE + ').', 'success');
+            mostrarAlerta(mensajeAdmin, '✓ Registro trasladado a "' + data.hojaDestino + '".', 'success');
           }).catch(function () {
             mostrarAlerta(mensajeAdmin, 'Error de red al intentar trasladar el registro.', 'error');
           }).finally(function () {
@@ -864,8 +860,8 @@
 
         var nextFotos = getFotosNum(registroActual) + 1;
         var obsFinal = esDiaTrabajado
-          ? (obs ? ('[' + CORTE + ' · Día trabajado sin foto] ' + obs) : ('[' + CORTE + ' · Día trabajado sin foto]'))
-          : (obs ? ('[' + CORTE + '] ' + obs) : ('[' + CORTE + ']'));
+          ? (obs ? ('' + obs) : ('Día trabajado sin foto'))
+          : (obs ? ('' + obs) : ('[' + CORTE + ']'));
 
         return {
           actDatos: actDatos,
@@ -875,8 +871,6 @@
           payload: {
             token: TOKEN,
             action: 'registrar',
-            corte: '12',
-            corteTexto: CORTE,
             soloFoto: esDiaTrabajado ? true : yaVal,
             diaTrabajado: Boolean(esDiaTrabajado),
             omitirFoto: Boolean(esDiaTrabajado),
@@ -943,7 +937,7 @@
 
         mostrarAlerta(
           mensajeGuardado,
-          '✓ Registro guardado' + extraDia + ' (' + CORTE + '). Fotos guardadas: ' + totalFotos + '. Pestaña actual: "' + (registroActual.hojaOrigen || '—') + '".' + extraCert + extraPend,
+          '✓ Registro guardado' + extraDia + '. Fotos guardadas: ' + totalFotos + '. Pestaña actual: "' + (registroActual.hojaOrigen || '—') + '".' + extraCert + extraPend,
           'success'
         );
       }
@@ -1068,8 +1062,6 @@
           postRapido({
             token: TOKEN,
             action: 'registrar',
-            corte: '12',
-            corteTexto: CORTE,
             tipoEvidencia: 'CERTIFICADO',
             cedula: registroActual.cedula,
             nombre: registroActual.nombre,
@@ -1080,7 +1072,7 @@
             estudia: registroActual.estudia,
             subtutor: registroActual.subtutor,
             cantonUbicado: registroActual.cantonUbicado || registroActual.hojaOrigen,
-            observacion: '[' + CORTE + '] CERTIFICADO [' + sem + '] · ' + plat + ' · Curso: ' + cur,
+            observacion: 'CERTIFICADO [' + sem + '] · ' + plat + ' · Curso: ' + cur,
             reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
             selfieBase64: certBase64,
             selfieMime: certMime
@@ -1113,293 +1105,4 @@
       }
     })();</script>
 
-  <script>
-    (function () {
-      var BASE_CORTE12_POR_CEDULA = {};
-      var ENVIO_EN_CURSO = false;
-      var ULTIMO_DISPARO_MAS_UNO = 0;
-
-      var styleEl = document.createElement('style');
-      styleEl.textContent = [
-        '@keyframes jea4PlusOneZoom {',
-        '  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.85); }',
-        '  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.8); }',
-        '  75% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.72); }',
-        '  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }',
-        '}',
-        '.jea4-plus-one-overlay {',
-        '  position: fixed;',
-        '  left: 50%;',
-        '  top: 50%;',
-        '  z-index: 99999;',
-        '  pointer-events: none;',
-        '  user-select: none;',
-        '  font-family: Inter, system-ui, -apple-system, sans-serif;',
-        '  font-weight: 800;',
-        '  font-size: clamp(4.5rem, 18vw, 9.5rem);',
-        '  line-height: 1;',
-        '  letter-spacing: -0.04em;',
-        '  color: #16a34a;',
-        '  text-shadow: 0 12px 32px rgba(22, 163, 74, 0.28), 0 0 2px rgba(255, 255, 255, 0.9);',
-        '  will-change: transform, opacity;',
-        '  animation: jea4PlusOneZoom 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;',
-        '}'
-      ].join('');
-      document.head.appendChild(styleEl);
-
-      function lanzarEfectoMasUno() {
-        var ahora = Date.now();
-        // Evita duplicar si submit/click y fetch disparan en el mismo instante
-        if (ahora - ULTIMO_DISPARO_MAS_UNO < 350) return;
-        ULTIMO_DISPARO_MAS_UNO = ahora;
-
-        var badge = document.createElement('div');
-        badge.className = 'jea4-plus-one-overlay';
-        badge.setAttribute('aria-hidden', 'true');
-        badge.textContent = '+1';
-        document.body.appendChild(badge);
-
-        setTimeout(function () {
-          if (badge && badge.parentNode) {
-            badge.parentNode.removeChild(badge);
-          }
-        }, 1100);
-      }
-
-      // Disparo inmediato al momento de subir nueva evidencia o marcar día trabajado
-      document.addEventListener('click', function (ev) {
-        var target = ev.target;
-        var btn = target && target.closest ? target.closest('#btnDiaTrabajado, #btnGuardar') : null;
-        if (!btn) return;
-
-        if (btn.id === 'btnDiaTrabajado') {
-          lanzarEfectoMasUno();
-          return;
-        }
-
-        if (btn.id === 'btnGuardar') {
-          var prev = document.getElementById('previewContainer');
-          var bloqueDatos = document.getElementById('bloqueActualizacionDatos');
-          var esSoloEvidencia = bloqueDatos && bloqueDatos.classList.contains('hidden');
-          var tieneFoto = prev && !prev.classList.contains('hidden');
-          if (esSoloEvidencia || tieneFoto) {
-            lanzarEfectoMasUno();
-          }
-        }
-      }, true);
-
-      document.addEventListener('submit', function (ev) {
-        if (ev.target && ev.target.id === 'formRegistro') {
-          var prev = document.getElementById('previewContainer');
-          var bloqueDatos = document.getElementById('bloqueActualizacionDatos');
-          var selEst = document.getElementById('selectEstudia');
-          var selSub = document.getElementById('selectSubtutor');
-          var tieneFoto = prev && !prev.classList.contains('hidden');
-          var datosOk = (bloqueDatos && bloqueDatos.classList.contains('hidden')) ||
-                          (selEst && selEst.value && selSub && selSub.value);
-          if (tieneFoto && datosOk) {
-            lanzarEfectoMasUno();
-          }
-        }
-      }, true);
-
-      function getElCorte12() {
-        return document.getElementById('lblFotosRealizadasCorte12');
-      }
-
-      function getElGuardadas() {
-        return document.getElementById('lblFotosGuardadas');
-      }
-
-      function getCedulaActual() {
-        var inp = document.getElementById('inputCedula');
-        var lbl = document.getElementById('lblCedula');
-        var cInp = inp ? String(inp.value || '').replace(/\D/g, '') : '';
-        var cLbl = lbl ? String(lbl.textContent || '').replace(/\D/g, '') : '';
-        if (cLbl.length === 10) return cLbl;
-        if (cInp.length === 10) return cInp;
-        return cLbl || cInp || '';
-      }
-
-      function leerCorte12Local(ced) {
-        if (!ced) return null;
-        if (BASE_CORTE12_POR_CEDULA[ced] !== undefined) {
-          return BASE_CORTE12_POR_CEDULA[ced];
-        }
-        try {
-          var v = localStorage.getItem('jea4_dato_corte12_' + ced);
-          if (v !== null && String(v).trim() !== '') {
-            BASE_CORTE12_POR_CEDULA[ced] = String(v).trim();
-            return BASE_CORTE12_POR_CEDULA[ced];
-          }
-        } catch (e) {}
-        return null;
-      }
-
-      function guardarCorte12Local(ced, val) {
-        if (!ced || val === null || val === undefined || String(val).trim() === '') return;
-        var limpio = String(val).trim();
-        if (limpio === '—' || limpio === 'Consultando...') return;
-        BASE_CORTE12_POR_CEDULA[ced] = limpio;
-        try {
-          localStorage.setItem('jea4_dato_corte12_' + ced, limpio);
-        } catch (e) {}
-      }
-
-      function extraerDatoFotosServidor(data) {
-        if (!data || typeof data !== 'object') return null;
-        var candidatos = [data, data.registro, data.datos, data.data];
-        var keysPrioritarias = [
-          'fotosCorte12', 'fotos_corte_12', 'fotosRealizadasCorte12',
-          'fotos_realizadas_corte_12', 'corte12', 'corte_12',
-          'fotosBaseMaestra', 'fotos_base_maestra',
-          'fotosGuardadas', 'fotosActuales', 'fotos_actuales', 'vecesValidadoConFoto'
-        ];
-        for (var i = 0; i < candidatos.length; i++) {
-          var obj = candidatos[i];
-          if (!obj || typeof obj !== 'object') continue;
-          for (var j = 0; j < keysPrioritarias.length; j++) {
-            var k = keysPrioritarias[j];
-            if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
-              return String(obj[k]).trim();
-            }
-          }
-        }
-        return null;
-      }
-
-      function pintarCorte12(ced) {
-        var elC12 = getElCorte12();
-        var elG = getElGuardadas();
-        if (!elC12) return;
-
-        var targetCed = ced || getCedulaActual();
-        var datoFijo = targetCed ? leerCorte12Local(targetCed) : null;
-
-        if (datoFijo !== null) {
-          if (elC12.textContent !== datoFijo) {
-            elC12.textContent = datoFijo;
-          }
-          return;
-        }
-
-        if (elG && !ENVIO_EN_CURSO) {
-          var txtG = String(elG.textContent || '').trim();
-          if (txtG !== '' && txtG !== 'Consultando...') {
-            if (targetCed) {
-              guardarCorte12Local(targetCed, txtG);
-            }
-            if (elC12.textContent !== txtG) {
-              elC12.textContent = txtG;
-            }
-          }
-        }
-      }
-
-      function manejarRespuestaBusqueda(urlStr, jsonData) {
-        var cedMatch = urlStr ? urlStr.match(/[?&]cedula=([0-9]{10})/) : null;
-        var ced = (cedMatch && cedMatch[1]) || getCedulaActual();
-        if (!ced) return;
-
-        var datoServidor = extraerDatoFotosServidor(jsonData);
-        if (datoServidor !== null && !ENVIO_EN_CURSO) {
-          guardarCorte12Local(ced, datoServidor);
-        }
-
-        setTimeout(function () { pintarCorte12(ced); }, 50);
-        setTimeout(function () { pintarCorte12(ced); }, 250);
-      }
-
-      var origFetch = window.fetch;
-      if (typeof origFetch === 'function') {
-        window.fetch = function (input, init) {
-          var urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-          var esBuscar = urlStr.indexOf('action=buscar') !== -1;
-          var esRegistrar = (init && typeof init.body === 'string' && init.body.indexOf('"action":"registrar"') !== -1);
-
-          if (esRegistrar) {
-            ENVIO_EN_CURSO = true;
-            lanzarEfectoMasUno();
-          }
-
-          return origFetch.apply(this, arguments).then(function (resp) {
-            if (esBuscar) {
-              resp.clone().json().then(function (data) {
-                manejarRespuestaBusqueda(urlStr, data);
-              }).catch(function () {});
-            }
-            if (esRegistrar) {
-              setTimeout(function () {
-                ENVIO_EN_CURSO = false;
-                pintarCorte12(getCedulaActual());
-              }, 1200);
-            }
-            return resp;
-          }).catch(function (err) {
-            if (esRegistrar) {
-              setTimeout(function () {
-                ENVIO_EN_CURSO = false;
-                pintarCorte12(getCedulaActual());
-              }, 800);
-            }
-            throw err;
-          });
-        };
-      }
-
-      if (window.XMLHttpRequest) {
-        var origOpen = XMLHttpRequest.prototype.open;
-        var origSend = XMLHttpRequest.prototype.send;
-        XMLHttpRequest.prototype.open = function (method, url) {
-          this._urlC12 = String(url || '');
-          return origOpen.apply(this, arguments);
-        };
-        XMLHttpRequest.prototype.send = function (body) {
-          var self = this;
-          var esRegistrar = typeof body === 'string' && body.indexOf('"action":"registrar"') !== -1;
-          if (esRegistrar) {
-            ENVIO_EN_CURSO = true;
-            lanzarEfectoMasUno();
-          }
-
-          if (this._urlC12 && this._urlC12.indexOf('action=buscar') !== -1) {
-            this.addEventListener('load', function () {
-              try {
-                var data = JSON.parse(self.responseText);
-                manejarRespuestaBusqueda(self._urlC12, data);
-              } catch (e) {}
-            });
-          }
-          if (esRegistrar) {
-            this.addEventListener('loadend', function () {
-              setTimeout(function () {
-                ENVIO_EN_CURSO = false;
-                pintarCorte12(getCedulaActual());
-              }, 1200);
-            });
-          }
-          return origSend.apply(this, arguments);
-        };
-      }
-
-      document.addEventListener('submit', function (ev) {
-        if (ev.target && ev.target.id === 'formBuscar') {
-          var ced = getCedulaActual();
-          var elC12 = getElCorte12();
-          var previo = ced ? leerCorte12Local(ced) : null;
-          if (elC12) {
-            elC12.textContent = previo !== null ? previo : 'Consultando...';
-          }
-          setTimeout(function () { pintarCorte12(ced); }, 400);
-          setTimeout(function () { pintarCorte12(ced); }, 1100);
-        }
-      }, true);
-
-      setInterval(function () {
-        var ced = getCedulaActual();
-        if (ced) {
-          pintarCorte12(ced);
-        }
-      }, 400);
-    })();</script>
-</body></html>
+  </body></html>
