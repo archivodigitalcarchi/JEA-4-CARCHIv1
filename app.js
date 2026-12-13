@@ -123,7 +123,7 @@ async function consultarCedulaConReintento(cedula, forzarSinCache = false) {
     if (intento === 2 && btnBuscar) btnBuscar.textContent = 'Acelerando...';
     if (intento === 3 && btnBuscar) btnBuscar.textContent = 'Reintentando...';
     try {
-      const resp = await fetchConTimeout(`${baseUrl}&_t=${Date.now()}`, { cache: 'no-store' }, 8000);
+      const resp = await fetchConTimeout(`${baseUrl}&_t=${Date.now()}`, { cache: 'no-store' }, 12000);
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const data = await resp.json();
       if (data && data.ok && data.encontrado) {
@@ -132,7 +132,7 @@ async function consultarCedulaConReintento(cedula, forzarSinCache = false) {
       return data;
     } catch (err) {
       if (intento === 3) throw err;
-      await new Promise(r => setTimeout(r, 220 * intento));
+      await new Promise(r => setTimeout(r, 300 * intento));
     }
   }
 }
@@ -166,7 +166,7 @@ function evaluarAlertaFaltaActividades(reg) {
   }
 }
 
-async function fetchConTimeout(url, options = {}, timeoutMs = 8000) {
+async function fetchConTimeout(url, options = {}, timeoutMs = 12000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -178,7 +178,7 @@ async function fetchConTimeout(url, options = {}, timeoutMs = 8000) {
 
 async function postConReintento(payload, options = {}) {
   const maxIntentos = options.maxIntentos || 2;
-  const timeoutMs = options.timeoutMs || 8000;
+  const timeoutMs = options.timeoutMs || 18000;
   const omitirFotoEnFallback = Boolean(options.omitirFotoEnFallback);
   let cuerpo = Object.assign({}, payload);
 
@@ -187,17 +187,19 @@ async function postConReintento(payload, options = {}) {
       const resp = await fetchConTimeout(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(cuerpo)
+        body: JSON.stringify(cuerpo),
+        redirect: 'follow'
       }, timeoutMs);
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      return await resp.json();
+      const txt = await resp.text();
+      return JSON.parse(txt);
     } catch (err) {
       if (omitirFotoEnFallback && intento === maxIntentos - 1) {
         cuerpo = Object.assign({}, cuerpo, { selfieBase64: '', omitidaPorTrafico: true });
         continue;
       }
       if (intento === maxIntentos) throw err;
-      await new Promise(r => setTimeout(r, 400));
+      await new Promise(r => setTimeout(r, 450));
     }
   }
 }
@@ -315,7 +317,8 @@ if (formBuscar) {
         return;
       }
 
-      registroActual = sincronizarEstadoLocalEnRegistro(data.registro);
+      const rawReg = data.registro || data.data || data.datos || data;
+      registroActual = sincronizarEstadoLocalEnRegistro(rawReg);
       registroActual.fotosGuardadas = obtenerConteoFotos(registroActual);
       registroActual.certificadosSubidos = obtenerConteoCertificados(registroActual);
       renderizarFichaJoven(registroActual);
@@ -436,7 +439,7 @@ if (btnEjecutarTraslado) {
         cedula: registroActual.cedula,
         nuevaHoja: nuevaHoja,
         pin: pin
-      }, { maxIntentos: 2, timeoutMs: 8000 });
+      }, { maxIntentos: 2, timeoutMs: 18000 });
 
       if (!data.ok) {
         mostrarAlerta(mensajeAdmin, data.error || 'No se pudo completar el traslado.', 'error');
@@ -719,7 +722,7 @@ if (btnDiaTrabajado) {
         reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
         selfieBase64: '',
         selfieMime: 'image/jpeg'
-      }, { maxIntentos: 2, timeoutMs: 8000, omitirFotoEnFallback: false });
+      }, { maxIntentos: 2, timeoutMs: 18000, omitirFotoEnFallback: false });
 
       if (data && data.ok === false && data.error) {
         mostrarAlerta(mensajeGuardado, data.error, 'error');
@@ -813,7 +816,7 @@ if (formRegistro) {
         reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
         selfieBase64: fotoBase64,
         selfieMime: fotoMime
-      }, { maxIntentos: 2, timeoutMs: 8000, omitirFotoEnFallback: true });
+      }, { maxIntentos: 2, timeoutMs: 18000, omitirFotoEnFallback: true });
 
       if (data && data.ok === false && data.error) {
         mostrarAlerta(mensajeGuardado, data.error, 'error');
@@ -894,15 +897,15 @@ if (formCertificado) {
     if (!esElegibleParaCertificados(registroActual)) {
       mostrarAlerta(
         mensajeCertificado,
-        'Esta sección aplica solo para Grupo Prioritario o jóvenes reasignados por tutor.',
+        'Esta sección aplica exclusivamente para beneficiarios de Grupo Prioritario o jóvenes reasignados mediante tutor.',
         'error'
       );
       return;
     }
 
-    const plataforma = selectPlataformaCert.value.trim();
-    const semana = selectSemanaCert.value.trim();
-    const nombreCurso = inputNombreCurso.value.trim();
+    const plataforma = selectPlataformaCert ? selectPlataformaCert.value.trim() : '';
+    const semana = selectSemanaCert ? selectSemanaCert.value.trim() : '';
+    const nombreCurso = inputNombreCurso ? inputNombreCurso.value.trim() : '';
 
     if (!plataforma || !semana || !nombreCurso) {
       mostrarAlerta(mensajeCertificado, 'Completa la plataforma, la semana y el nombre del curso aprobado.', 'error');
@@ -910,7 +913,7 @@ if (formCertificado) {
     }
 
     if (!certBase64) {
-      mostrarAlerta(mensajeCertificado, 'Adjunta o toma una foto legible de tu certificado (JPG/PNG).', 'error');
+      mostrarAlerta(mensajeCertificado, 'Adjunta o toma una fotografía o captura de pantalla de tu certificado (JPG/PNG).', 'error');
       return;
     }
 
@@ -918,8 +921,9 @@ if (formCertificado) {
     btnSubirCertificado.textContent = 'Subiendo certificado...';
     ocultarAlerta(mensajeCertificado);
 
+    const observacionCert = `CERTIFICADO [${semana}] · ${plataforma} · Curso: ${nombreCurso}`;
+
     try {
-      const obsCert = `CERTIFICADO [${semana}] · ${plataforma} · Curso: ${nombreCurso}`;
       const data = await postConReintento({
         token: TOKEN_SEGURIDAD,
         action: 'registrar',
@@ -933,11 +937,11 @@ if (formCertificado) {
         estudia: registroActual.estudia,
         subtutor: registroActual.subtutor,
         cantonUbicado: registroActual.cantonUbicado || registroActual.hojaOrigen,
-        observacion: obsCert,
+        observacion: observacionCert,
         reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
         selfieBase64: certBase64,
         selfieMime: certMime
-      }, { maxIntentos: 2, timeoutMs: 8000, omitirFotoEnFallback: true });
+      }, { maxIntentos: 2, timeoutMs: 18000, omitirFotoEnFallback: true });
 
       if (data && data.ok === false && data.error) {
         mostrarAlerta(mensajeCertificado, data.error, 'error');
@@ -948,15 +952,18 @@ if (formCertificado) {
       registroActual.certificadosSubidos = (srvCerts !== null && Number.isFinite(srvCerts))
         ? srvCerts
         : (obtenerConteoCertificados(registroActual) + 1);
-      guardarEstadoLocal(registroActual.cedula, { certificadosSubidos: registroActual.certificadosSubidos });
+
+      guardarEstadoLocal(registroActual.cedula, {
+        certificadosSubidos: registroActual.certificadosSubidos
+      });
       delete cacheBusqueda[registroActual.cedula];
       actualizarContadores(registroActual);
 
-      inputNombreCurso.value = '';
+      if (inputNombreCurso) inputNombreCurso.value = '';
       limpiarCertificado();
       mostrarAlerta(
         mensajeCertificado,
-        `✓ Certificado de "${nombreCurso}" (${semana}) registrado correctamente.`,
+        `✓ Certificado de "${nombreCurso}" (${semana}) guardado correctamente. Total certificados: ${registroActual.certificadosSubidos}.`,
         'success'
       );
     } catch (err) {
