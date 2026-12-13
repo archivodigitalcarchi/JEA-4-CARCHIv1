@@ -51,6 +51,7 @@ const inputFotoGaleria = document.getElementById('inputFotoGaleria');
 const previewContainer = document.getElementById('previewContainer');
 const imgPreview = document.getElementById('imgPreview');
 const btnQuitarFoto = document.getElementById('btnQuitarFoto');
+const btnDiaTrabajado = document.getElementById('btnDiaTrabajado');
 const btnGuardar = document.getElementById('btnGuardar');
 const mensajeGuardado = document.getElementById('mensajeGuardado');
 
@@ -165,6 +166,10 @@ function toggleCampoDondeEstudia(valor) {
     inputDondeEstudia.required = false;
     inputDondeEstudia.value = '';
   }
+}
+
+if (selectEstudia) {
+  selectEstudia.addEventListener('change', () => toggleCampoDondeEstudia(selectEstudia.value));
 }
 
 inputCedula.addEventListener('input', () => {
@@ -559,7 +564,7 @@ function limpiarFoto() {
 
 btnQuitarFoto.addEventListener('click', limpiarFoto);
 
-function aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, data) {
+function aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, data, esDiaTrabajadoSinFoto = false) {
   registroActual.fotosGuardadas = obtenerConteoFotos(registroActual) + 1;
 
   if (actualizarDatos) {
@@ -584,11 +589,102 @@ function aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observa
   const msgCert = esElegibleParaCertificados(registroActual)
     ? ' ¡Sección de certificados habilitada!'
     : '';
+  const detalleDia = esDiaTrabajadoSinFoto ? ' (Día trabajado registrado sin foto)' : '';
   mostrarAlerta(
     mensajeGuardado,
-    `✓ Registro guardado correctamente. Pestaña actual: "${registroActual.hojaOrigen}".${msgCert}`,
+    `✓ Registro guardado correctamente${detalleDia}. Pestaña actual: "${registroActual.hojaOrigen}".${msgCert}`,
     'success'
   );
+}
+
+// Botón independiente de "Día trabajado": omite la foto a propósito para sumar en Fotos Actuales (Total)
+if (btnDiaTrabajado) {
+  btnDiaTrabajado.addEventListener('click', async () => {
+    if (!registroActual) return;
+
+    const yaValidado = Boolean(registroActual.yaActualizo);
+    const actualizarDatos = !yaValidado;
+    let estudia = registroActual.estudia || '';
+    let subtutor = registroActual.subtutor || '';
+    let dondeEstudia = '';
+    let cantonUbicado = registroActual.cantonUbicado || registroActual.hojaOrigen || '';
+    let observacion = inputObservacion ? inputObservacion.value.trim() : '';
+
+    if (actualizarDatos) {
+      estudia = selectEstudia.value.trim();
+      subtutor = selectSubtutor.value.trim();
+      dondeEstudia = inputDondeEstudia.value.trim();
+
+      if (!estudia || !subtutor) {
+        mostrarAlerta(mensajeGuardado, 'Completa si estudias actualmente y selecciona tu subtutor o reasignación.', 'error');
+        return;
+      }
+
+      if (estudia === 'Sí') {
+        if (!dondeEstudia) {
+          mostrarAlerta(mensajeGuardado, 'Indica dónde estudias (Universidad, Instituto o Colegio).', 'error');
+          inputDondeEstudia.focus();
+          return;
+        }
+        observacion = observacion
+          ? `Estudia en: ${dondeEstudia} | ${observacion}`
+          : `Estudia en: ${dondeEstudia}`;
+      }
+
+      const esSinUbicacion = registroActual.hojaOrigen === 'No Presentados' || registroActual.hojaOrigen === 'Sin Cantón';
+      if (esSinUbicacion) {
+        cantonUbicado = selectCantonUbicado.value.trim();
+        if (!cantonUbicado) {
+          mostrarAlerta(mensajeGuardado, 'Selecciona el cantón donde realiza actividades.', 'error');
+          return;
+        }
+      }
+    }
+
+    const textoOriginalBtn = btnDiaTrabajado.textContent;
+    btnDiaTrabajado.disabled = true;
+    btnGuardar.disabled = true;
+    btnDiaTrabajado.textContent = 'Registrando día...';
+    ocultarAlerta(mensajeGuardado);
+
+    try {
+      const data = await postConReintento({
+        token: TOKEN_SEGURIDAD,
+        action: 'registrar',
+        soloFoto: true,
+        diaTrabajado: true,
+        omitirFoto: true,
+        sinFotoManual: true,
+        cedula: registroActual.cedula,
+        nombre: registroActual.nombre,
+        tutorGeneral: registroActual.tutorGeneral,
+        hojaOrigen: registroActual.hojaOrigen,
+        filaOrigen: registroActual.filaOrigen,
+        actualizarDatos: actualizarDatos,
+        estudia: estudia,
+        dondeEstudia: dondeEstudia,
+        subtutor: subtutor,
+        cantonUbicado: cantonUbicado,
+        observacion: observacion,
+        reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
+        selfieBase64: '',
+        selfieMime: 'image/jpeg'
+      }, { maxIntentos: 2, timeoutMs: 8500, omitirFotoEnFallback: false });
+
+      if (data && data.ok === false && data.error) {
+        mostrarAlerta(mensajeGuardado, data.error, 'error');
+        return;
+      }
+
+      aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, data, true);
+    } catch (err) {
+      aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, null, true);
+    } finally {
+      btnDiaTrabajado.disabled = false;
+      btnGuardar.disabled = false;
+      btnDiaTrabajado.textContent = textoOriginalBtn;
+    }
+  });
 }
 
 formRegistro.addEventListener('submit', async (e) => {
@@ -640,6 +736,7 @@ formRegistro.addEventListener('submit', async (e) => {
   }
 
   btnGuardar.disabled = true;
+  if (btnDiaTrabajado) btnDiaTrabajado.disabled = true;
   btnGuardar.textContent = 'Guardando en nube...';
   ocultarAlerta(mensajeGuardado);
 
@@ -648,6 +745,9 @@ formRegistro.addEventListener('submit', async (e) => {
       token: TOKEN_SEGURIDAD,
       action: 'registrar',
       soloFoto: yaValidado,
+      diaTrabajado: false,
+      omitirFoto: false,
+      sinFotoManual: false,
       cedula: registroActual.cedula,
       nombre: registroActual.nombre,
       tutorGeneral: registroActual.tutorGeneral,
@@ -669,11 +769,12 @@ formRegistro.addEventListener('submit', async (e) => {
       return;
     }
 
-    aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, data);
+    aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, data, false);
   } catch (err) {
-    aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, null);
+    aplicarContabilizacionLocal(actualizarDatos, estudia, subtutor, observacion, null, false);
   } finally {
     btnGuardar.disabled = false;
+    if (btnDiaTrabajado) btnDiaTrabajado.disabled = false;
     btnGuardar.textContent = registroActual && registroActual.yaActualizo
       ? 'Subir Nueva Evidencia Fotográfica'
       : 'Guardar Registro y Subir Evidencia';
