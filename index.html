@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=15" />
 </head>
 <body>
   <header class="topbar">
@@ -27,7 +27,7 @@
       </div>
       <div class="status-pill" id="apiStatusPill">
         <span class="dot"></span>
-        <span>Sistema V12 en línea</span>
+        <span>Sistema V12 en línea · Corte al 12</span>
       </div>
     </div>
   </header>
@@ -36,8 +36,8 @@
     <!-- PASO 1: BUSCADOR POR CÉDULA -->
     <section class="card search-card">
       <div class="card-header">
-        <h2>1. Consulta por Número de Cédula</h2>
-        <p>Ingresa los 10 dígitos de tu cédula para verificar tu convocatoria, fecha, turno y tutor.</p>
+        <h2>1. Consulta por Número de Cédula <span class="badge badge-info">Corte al 12</span></h2>
+        <p>Ingresa los 10 dígitos de tu cédula para verificar tu convocatoria, fecha, turno y tutor (corte al 12).</p>
       </div>
 
       <form id="formBuscar" class="search-form" autocomplete="off">
@@ -54,7 +54,7 @@
             Buscar Registro
           </button>
         </div>
-        <small class="hint">Solo números (10 dígitos). Si empieza con 0, inclúyelo.</small>
+        <small class="hint">Solo números (10 dígitos). Si empieza con 0, inclúyelo · Consulta rápida · Corte al 12.</small>
       </form>
 
       <div id="mensajeBusqueda" class="alert hidden"></div>
@@ -66,7 +66,7 @@
       <article class="card info-card">
         <div class="card-header row-between">
           <div>
-            <span class="eyebrow">REGISTRO ENCONTRADO</span>
+            <span class="eyebrow">REGISTRO ENCONTRADO · CORTE AL 12</span>
             <h2 id="lblNombre">—</h2>
           </div>
           <span id="badgeEstado" class="badge badge-pending">Pendiente</span>
@@ -75,7 +75,7 @@
         <div id="bannerFechaConvocatoria" class="fecha-banner hidden">
           <span class="fecha-icon">📅</span>
           <div>
-            <small>CONVOCATORIA / FECHA ASIGNADA</small>
+            <small>CONVOCATORIA / FECHA ASIGNADA (CORTE AL 12)</small>
             <strong id="lblFechaConvocatoria">—</strong>
           </div>
         </div>
@@ -114,7 +114,7 @@
             <strong id="lblEstudiaActual">—</strong>
           </div>
           <div class="dato-box">
-            <span class="dato-label">Fotos Guardadas</span>
+            <span class="dato-label">Fotos Guardadas (Corte al 12)</span>
             <strong id="lblFotosGuardadas">0</strong>
           </div>
           <div class="dato-box">
@@ -180,7 +180,7 @@
       <!-- TARJETA 2: CONFIRMACIÓN DE DATOS Y EVIDENCIA FOTOGRÁFICA -->
       <article class="card form-card">
         <div class="card-header">
-          <h2>2. Confirmación de Datos y Evidencia Fotográfica</h2>
+          <h2>2. Confirmación de Datos y Evidencia Fotográfica · Corte al 12</h2>
           <p id="subtituloFormulario">
             Completa tus datos de seguimiento y sube tu fotografía de asistencia.
           </p>
@@ -386,7 +386,7 @@
   </main>
 
   <footer class="footer">
-    <p>Programa Jóvenes en Acción 4 · Provincia del Carchi · Versión V12</p>
+    <p>Programa Jóvenes en Acción 4 · Provincia del Carchi · Versión V12 · Corte al 12</p>
   </footer>
 
   <script>
@@ -407,8 +407,96 @@
         input.value = '';
       }
     }
-  </script>
 
-  <script src="app.js?v=12"></script>
+    (function () {
+      var API_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxqPXZgf_m5RBI8vZQTBmMjqP0comWW6mQDP1CqRpRnsj57aMO2WM-9v0-dv94rTYnJ8A/exec';
+      var CORTE = 'Corte al 12';
+      var formBuscar = document.getElementById('formBuscar');
+      var inputCedula = document.getElementById('inputCedula');
+      var lblFotos = document.getElementById('lblFotosGuardadas');
+      var formRegistro = document.getElementById('formRegistro');
+      var btnDia = document.getElementById('btnDiaTrabajado');
+
+      if (!formBuscar || !inputCedula) return;
+
+      function leerLocalFotos(ced) {
+        try {
+          var v = localStorage.getItem('corte12_fotos_' + ced);
+          var n = Number(v);
+          return Number.isFinite(n) && n >= 0 ? n : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function guardarLocalFotos(ced, n) {
+        try {
+          localStorage.setItem('corte12_fotos_' + ced, String(n));
+        } catch (e) {}
+      }
+
+      inputCedula.addEventListener('input', function () {
+        var ced = (inputCedula.value || '').replace(/\D/g, '').slice(0, 10);
+        if (ced.length === 10) {
+          fetch(API_ENDPOINT + '?action=buscar&cedula=' + encodeURIComponent(ced) + '&corte=12&_t=' + Date.now(), {
+            cache: 'no-store'
+          }).catch(function () {});
+        }
+      }, true);
+
+      formBuscar.addEventListener('submit', function () {
+        var ced = (inputCedula.value || '').replace(/\D/g, '').slice(0, 10);
+        if (ced.length === 10 && lblFotos) {
+          var localNum = leerLocalFotos(ced);
+          setTimeout(function () {
+            var actualNum = Number(lblFotos.textContent || '0');
+            var mejor = Math.max(Number.isFinite(actualNum) ? actualNum : 0, localNum !== null ? localNum : 0);
+            if (mejor > 0) {
+              lblFotos.textContent = String(mejor);
+            }
+          }, 350);
+        }
+      }, true);
+
+      function incrementarEnHtml() {
+        var ced = (inputCedula.value || '').replace(/\D/g, '').slice(0, 10);
+        if (!lblFotos) return;
+        var actual = Number(lblFotos.textContent || '0');
+        var base = Number.isFinite(actual) && actual >= 0 ? actual : 0;
+        var siguiente = base + 1;
+        lblFotos.textContent = String(siguiente);
+        if (ced.length === 10) {
+          guardarLocalFotos(ced, siguiente);
+        }
+      }
+
+      if (formRegistro) {
+        formRegistro.addEventListener('submit', function () {
+          setTimeout(incrementarEnHtml, 60);
+        }, true);
+      }
+
+      if (btnDia) {
+        btnDia.addEventListener('click', function () {
+          setTimeout(incrementarEnHtml, 60);
+        }, true);
+      }
+
+      var observer = new MutationObserver(function () {
+        var ced = (inputCedula.value || '').replace(/\D/g, '').slice(0, 10);
+        if (ced.length === 10 && lblFotos) {
+          var localNum = leerLocalFotos(ced);
+          var domNum = Number(lblFotos.textContent || '0');
+          if (localNum !== null && Number.isFinite(domNum) && localNum > domNum) {
+            lblFotos.textContent = String(localNum);
+          }
+        }
+      });
+
+      if (lblFotos) {
+        observer.observe(lblFotos, { childList: true, characterData: true, subtree: true });
+      }
+    })();
+  </script>
 </body>
 </html>
