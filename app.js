@@ -122,11 +122,10 @@ async function consultarCedulaConReintento(cedula, forzarSinCache = false) {
   }
 
   const baseUrl = `${API_URL}?action=buscar&cedula=${encodeURIComponent(cedula)}${forzarSinCache ? '&sinCache=1' : ''}`;
-  for (let intento = 1; intento <= 3; intento++) {
+  for (let intento = 1; intento <= 2; intento++) {
     if (intento === 2 && btnBuscar) btnBuscar.textContent = 'Acelerando...';
-    if (intento === 3 && btnBuscar) btnBuscar.textContent = 'Reintentando...';
     try {
-      const resp = await fetchConTimeout(`${baseUrl}&_t=${Date.now()}`, { cache: 'no-store' }, 12000);
+      const resp = await fetchConTimeout(`${baseUrl}&_t=${Date.now()}`, { cache: 'no-store' }, 25000);
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const data = await resp.json();
       if (data && data.ok && data.encontrado) {
@@ -134,8 +133,8 @@ async function consultarCedulaConReintento(cedula, forzarSinCache = false) {
       }
       return data;
     } catch (err) {
-      if (intento === 3) throw err;
-      await new Promise(r => setTimeout(r, 300 * intento));
+      if (intento === 2) throw err;
+      await new Promise(r => setTimeout(r, 400));
     }
   }
 }
@@ -304,7 +303,7 @@ if (formBuscar) {
     btnBuscar.textContent = 'Buscando...';
 
     try {
-      const data = await consultarCedulaConReintento(cedula, true);
+      const data = await consultarCedulaConReintento(cedula, false);
 
       if (!data || !data.ok) {
         mostrarAlerta(mensajeBusqueda, (data && data.error) || 'Error al consultar el registro.', 'error');
@@ -968,3 +967,4 @@ if (formCertificado) {
     }
   });
 }
+```[cite: 7, 8]
