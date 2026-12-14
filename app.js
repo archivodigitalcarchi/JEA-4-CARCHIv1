@@ -97,11 +97,14 @@ function sincronizarEstadoLocalEnRegistro(reg) {
 
   const srvFotos = obtenerConteoFotos(reg);
   const srvCerts = obtenerConteoCertificados(reg);
-  const locFotos = loc.fotosGuardadas !== undefined ? Number(loc.fotosGuardadas) : 0;
-  const locCerts = loc.certificadosSubidos !== undefined ? Number(loc.certificadosSubidos) : 0;
 
-  reg.fotosGuardadas = Math.max(srvFotos, Number.isFinite(locFotos) ? locFotos : 0);
-  reg.certificadosSubidos = Math.max(srvCerts, Number.isFinite(locCerts) ? locCerts : 0);
+  reg.fotosGuardadas = srvFotos;
+  reg.certificadosSubidos = srvCerts;
+
+  guardarEstadoLocal(reg.cedula, {
+    fotosGuardadas: srvFotos,
+    certificadosSubidos: srvCerts
+  });
 
   if (loc.yaActualizo) reg.yaActualizo = true;
   if (loc.estudia && (!reg.estudia || reg.estudia === 'Por confirmar')) reg.estudia = loc.estudia;
@@ -214,7 +217,7 @@ function obtenerConteoFotos(reg) {
     reg.totalValidaciones ??
     0
   );
-  return Number.isFinite(num) && num > 0 ? num : 0;
+  return Number.isFinite(num) && num >= 0 ? num : 0;
 }
 
 function obtenerConteoCertificados(reg) {
@@ -225,7 +228,7 @@ function obtenerConteoCertificados(reg) {
     reg.cantidadCertificados ??
     0
   );
-  return Number.isFinite(num) && num > 0 ? num : 0;
+  return Number.isFinite(num) && num >= 0 ? num : 0;
 }
 
 function actualizarContadores(reg) {
@@ -301,7 +304,7 @@ if (formBuscar) {
     btnBuscar.textContent = 'Buscando...';
 
     try {
-      const data = await consultarCedulaConReintento(cedula, false);
+      const data = await consultarCedulaConReintento(cedula, true);
 
       if (!data || !data.ok) {
         mostrarAlerta(mensajeBusqueda, (data && data.error) || 'Error al consultar el registro.', 'error');
@@ -386,7 +389,7 @@ function renderizarFichaJoven(reg) {
     toggleCampoDondeEstudia('No');
     if (subtituloFormulario) {
       subtituloFormulario.textContent =
-        'Tus datos base ya fueron confirmados. Sube aquí tu nueva fotografía de asistencia o evidencia.';
+        'Tus datos base ya fueron confirmados. Sube aquí tu fotografía de asistencia o registra una validación foránea.';
     }
     if (btnGuardar) btnGuardar.textContent = 'Subir Nueva Evidencia Fotográfica';
   } else {
@@ -400,7 +403,7 @@ function renderizarFichaJoven(reg) {
     toggleCampoDondeEstudia('');
     if (subtituloFormulario) {
       subtituloFormulario.textContent =
-        'Confirma si estudias actualmente, verifica tu subtutor y adjunta tu fotografía de asistencia.';
+        'Confirma si estudias actualmente, verifica tu subtutor y adjunta tu fotografía o validación foránea.';
     }
     if (btnGuardar) btnGuardar.textContent = 'Guardar Registro y Subir Evidencia';
   }
@@ -597,7 +600,7 @@ function limpiarFoto() {
 
 if (btnQuitarFoto) btnQuitarFoto.addEventListener('click', limpiarFoto);
 
-function aplicarContabilizacionServidor(actualizarDatos, estudia, subtutor, observacion, data, esDiaTrabajadoSinFoto = false) {
+function aplicarContabilizacionServidor(actualizarDatos, estudia, subtutor, observacion, data, esValidacionForaneaSinFoto = false) {
   const srvFotos = data && data.fotosGuardadas !== undefined ? Number(data.fotosGuardadas) : null;
   registroActual.fotosGuardadas = (srvFotos !== null && Number.isFinite(srvFotos))
     ? srvFotos
@@ -643,10 +646,10 @@ function aplicarContabilizacionServidor(actualizarDatos, estudia, subtutor, obse
   const msgCert = esElegibleParaCertificados(registroActual)
     ? ' ¡Sección de certificados habilitada!'
     : '';
-  const detalleDia = esDiaTrabajadoSinFoto ? ' (Día trabajado registrado sin foto)' : '';
+  const detalleForaneo = esValidacionForaneaSinFoto ? ' (Validación foránea registrada sin foto)' : '';
   mostrarAlerta(
     mensajeGuardado,
-    `✓ Registro guardado correctamente${detalleDia}. Fotos guardadas: ${registroActual.fotosGuardadas}. Pestaña actual: "${registroActual.hojaOrigen}".${msgCert}`,
+    `✓ Registro guardado correctamente${detalleForaneo}. Fotos guardadas: ${registroActual.fotosGuardadas}. Pestaña actual: "${registroActual.hojaOrigen}".${msgCert}`,
     'success'
   );
 }
@@ -697,7 +700,7 @@ if (btnDiaTrabajado) {
     const textoOriginalBtn = btnDiaTrabajado.textContent;
     btnDiaTrabajado.disabled = true;
     btnGuardar.disabled = true;
-    btnDiaTrabajado.textContent = 'Registrando día...';
+    btnDiaTrabajado.textContent = 'Registrando validación...';
     ocultarAlerta(mensajeGuardado);
 
     try {
@@ -706,6 +709,7 @@ if (btnDiaTrabajado) {
         action: 'registrar',
         soloFoto: true,
         diaTrabajado: true,
+        validacionForanea: true,
         omitirFoto: true,
         sinFotoManual: true,
         cedula: registroActual.cedula,
@@ -800,6 +804,7 @@ if (formRegistro) {
         action: 'registrar',
         soloFoto: yaValidado,
         diaTrabajado: false,
+        validacionForanea: false,
         omitirFoto: false,
         sinFotoManual: false,
         cedula: registroActual.cedula,
@@ -864,6 +869,16 @@ async function manejarImagenCertificado(file) {
   );
 }
 
+function limpiarCertificado() {
+  certBase64 = '';
+  certMime = 'image/jpeg';
+  if (imgCertPreview) imgCertPreview.removeAttribute('src');
+  if (lblInfoPesoCert) lblInfoPesoCert.textContent = '';
+  if (previewCertContainer) previewCertContainer.classList.add('hidden');
+  if (inputCertCamara) inputCertCamara.value = '';
+  if (inputArchivoCertificado) inputArchivoCertificado.value = '';
+}
+
 if (inputCertCamara) {
   inputCertCamara.addEventListener('change', async (e) => {
     if (e.target.files && e.target.files[0]) await manejarImagenCertificado(e.target.files[0]);
@@ -878,15 +893,6 @@ if (inputArchivoCertificado) {
   });
 }
 
-function limpiarCertificado() {
-  certBase64 = '';
-  certMime = 'image/jpeg';
-  if (imgCertPreview) imgCertPreview.removeAttribute('src');
-  if (previewCertContainer) previewCertContainer.classList.add('hidden');
-  if (inputCertCamara) inputCertCamara.value = '';
-  if (inputArchivoCertificado) inputArchivoCertificado.value = '';
-}
-
 if (btnQuitarCert) btnQuitarCert.addEventListener('click', limpiarCertificado);
 
 if (formCertificado) {
@@ -894,26 +900,16 @@ if (formCertificado) {
     e.preventDefault();
     if (!registroActual) return;
 
-    if (!esElegibleParaCertificados(registroActual)) {
-      mostrarAlerta(
-        mensajeCertificado,
-        'Esta sección aplica exclusivamente para beneficiarios de Grupo Prioritario o jóvenes reasignados mediante tutor.',
-        'error'
-      );
-      return;
-    }
-
     const plataforma = selectPlataformaCert ? selectPlataformaCert.value.trim() : '';
     const semana = selectSemanaCert ? selectSemanaCert.value.trim() : '';
     const nombreCurso = inputNombreCurso ? inputNombreCurso.value.trim() : '';
 
     if (!plataforma || !semana || !nombreCurso) {
-      mostrarAlerta(mensajeCertificado, 'Completa la plataforma, la semana y el nombre del curso aprobado.', 'error');
+      mostrarAlerta(mensajeCertificado, 'Completa la plataforma, la semana y el nombre del curso.', 'error');
       return;
     }
-
     if (!certBase64) {
-      mostrarAlerta(mensajeCertificado, 'Adjunta o toma una fotografía o captura de pantalla de tu certificado (JPG/PNG).', 'error');
+      mostrarAlerta(mensajeCertificado, 'Selecciona o toma una foto del certificado antes de subir.', 'error');
       return;
     }
 
@@ -921,7 +917,7 @@ if (formCertificado) {
     btnSubirCertificado.textContent = 'Subiendo certificado...';
     ocultarAlerta(mensajeCertificado);
 
-    const observacionCert = `CERTIFICADO [${semana}] · ${plataforma} · Curso: ${nombreCurso}`;
+    const observacionCert = `Certificado (${plataforma} · ${semana}): ${nombreCurso}`;
 
     try {
       const data = await postConReintento({
@@ -933,15 +929,13 @@ if (formCertificado) {
         tutorGeneral: registroActual.tutorGeneral,
         hojaOrigen: registroActual.hojaOrigen,
         filaOrigen: registroActual.filaOrigen,
-        actualizarDatos: false,
         estudia: registroActual.estudia,
         subtutor: registroActual.subtutor,
         cantonUbicado: registroActual.cantonUbicado || registroActual.hojaOrigen,
         observacion: observacionCert,
-        reasignadoPorTutor: Boolean(registroActual.reasignadoPorTutor),
         selfieBase64: certBase64,
         selfieMime: certMime
-      }, { maxIntentos: 2, timeoutMs: 18000, omitirFotoEnFallback: true });
+      }, { maxIntentos: 2, timeoutMs: 20000 });
 
       if (data && data.ok === false && data.error) {
         mostrarAlerta(mensajeCertificado, data.error, 'error');
@@ -958,16 +952,16 @@ if (formCertificado) {
       });
       delete cacheBusqueda[registroActual.cedula];
       actualizarContadores(registroActual);
-
-      if (inputNombreCurso) inputNombreCurso.value = '';
       limpiarCertificado();
+      if (inputNombreCurso) inputNombreCurso.value = '';
+
       mostrarAlerta(
         mensajeCertificado,
-        `✓ Certificado de "${nombreCurso}" (${semana}) guardado correctamente. Total certificados: ${registroActual.certificadosSubidos}.`,
+        `✓ Certificado guardado correctamente. Certificados subidos: ${registroActual.certificadosSubidos}.`,
         'success'
       );
     } catch (err) {
-      mostrarAlerta(mensajeCertificado, 'No se pudo confirmar el certificado en el servidor. Intenta de nuevo.', 'error');
+      mostrarAlerta(mensajeCertificado, 'Error al subir el certificado. Revisa tu conexión e intenta de nuevo.', 'error');
     } finally {
       btnSubirCertificado.disabled = false;
       btnSubirCertificado.textContent = '📤 Subir Foto de Certificado';
