@@ -629,14 +629,13 @@
         var url = API_ENDPOINT + '?action=buscar&cedula=' + encodeURIComponent(ced) + (forzar ? '&sinCache=1' : '') + '&_t=' + Date.now();
         function run(n) {
           if (n === 2 && btnBuscar) btnBuscar.textContent = 'Acelerando...';
-          if (n === 3 && btnBuscar) btnBuscar.textContent = 'Reintentando...';
-          return fetchRapido(url, 12000).then(function (json) {
+          return fetchRapido(url, 25000).then(function (json) {
             if (json && json.ok && json.encontrado) {
               cacheBuscar[ced] = { ts: Date.now(), data: json };
             }
             return json;
           }).catch(function (err) {
-            if (n < 3) {
+            if (n < 2) {
               return new Promise(function (res) { setTimeout(res, 250 * n); })
                 .then(function () { return run(n + 1); });
             }
@@ -812,7 +811,7 @@
           btnBuscar.disabled = true;
           btnBuscar.textContent = 'Buscando...';
 
-          buscarCedula(ced, true).then(function (data) {
+          buscarCedula(ced, false).then(function (data) {
             if (!data || !data.ok) {
               mostrarAlerta(mensajeBusqueda, (data && data.error) || 'Error al consultar el registro.', 'error');
               return;
@@ -1266,6 +1265,6 @@
       }
     })();
   </script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>
