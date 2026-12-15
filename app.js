@@ -844,4 +844,3 @@ function ocultarAlerta(el) {
   el.className = 'alert hidden';
 }
 
-Analizando
