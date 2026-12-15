@@ -1,7 +1,3 @@
-
-Ícono de JS
-app
-
 const API_URL = 'https://script.google.com/macros/s/AKfycbxqPXZgf_m5RBI8vZQTBmMjqP0comWW6mQDP1CqRpRnsj57aMO2WM-9v0-dv94rTYnJ8A/exec';
 const TOKEN_SEGURIDAD = 'JEA4Carchi2026';
 
